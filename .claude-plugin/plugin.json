@@ -1,0 +1,12 @@
+{
+  "name": "senior-engineering-os",
+  "version": "3.1.0",
+  "description": "Universal Senior Engineering OS — 75 skills, anti-hallucination, Turn-0 gates, anti-drift hooks, subagent specialist locks, and zero-LLM repo mapping/scanning.",
+  "author": {
+    "name": "Aarish Ali",
+    "url": "https://github.com/Aarish1915"
+  },
+  "homepage": "https://github.com/Aarish1915/senior-engineering-os",
+  "repository": "https://github.com/Aarish1915/senior-engineering-os",
+  "hooks": "./hooks/claude-hooks.json"
+}

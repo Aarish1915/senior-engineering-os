@@ -1,0 +1,6 @@
+{
+  "name": "senior-engineering-os",
+  "version": "3.1.0",
+  "description": "Universal Senior Engineering OS for Gemini CLI & Qwen Code — 75 skills, anti-hallucination, Turn-0 gate, 9-file memory, and fast zero-LLM codebase scanning.",
+  "contextFileName": "AGENTS.md"
+}

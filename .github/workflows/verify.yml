@@ -1,0 +1,42 @@
+name: Verify Senior Engineering OS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node-version: [20, 22]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Verify skills, templates, adapters, hooks & CLI
+        run: node scripts/verify.mjs
+
+      - name: Run zero-LLM static self-scan
+        run: node bin/cli.js scan .
+
+      - name: Run eval fixture self-check
+        run: node bin/cli.js eval

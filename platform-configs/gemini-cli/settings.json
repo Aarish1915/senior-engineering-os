@@ -1,0 +1,17 @@
+{
+  "context": {
+    "fileName": [
+      "AGENTS.md",
+      "GEMINI.md",
+      "GOAL.md",
+      "STATE.md",
+      "CURRENT_PLAN.md",
+      "LESSONS_LEARNED.md"
+    ]
+  },
+  "general": {
+    "checkpointing": {
+      "enabled": true
+    }
+  }
+}

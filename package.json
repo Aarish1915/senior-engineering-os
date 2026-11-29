@@ -1,0 +1,73 @@
+{
+  "name": "senior-engineering-os",
+  "version": "3.1.0",
+  "description": "Universal, model-agnostic Senior Engineering OS for AI models (Antigravity, Gemini Hydrogen, Gemini CLI, Claude, Codex, GPT, Cursor, Windsurf, Copilot, Aider). Includes 75 skills, C-suite-to-specialist orchestration, anti-drift runtime hooks, 9-file memory templates, zero-LLM repo mapper/scanner, and A/B eval benchmarks.",
+  "license": "MIT",
+  "author": "Aarish Ali",
+  "homepage": "https://github.com/Aarish1915/senior-engineering-os",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aarish1915/senior-engineering-os.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Aarish1915/senior-engineering-os/issues"
+  },
+  "bin": {
+    "senior-skills": "./bin/cli.js"
+  },
+  "files": [
+    "AGENTS.md",
+    "README.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "LICENSE",
+    "plugin.json",
+    "gemini-extension.json",
+    "hooks.json",
+    "skills-index.json",
+    ".claude-plugin/",
+    "bin/",
+    "bundles/",
+    "core/",
+    "docs/",
+    "domains/",
+    "evals/",
+    "hooks/",
+    "meta/",
+    "platform-configs/",
+    "quality/",
+    "roles/",
+    "rules/",
+    "scripts/",
+    "skills/",
+    "templates/",
+    "workflows/",
+    "install.sh",
+    "install.ps1"
+  ],
+  "scripts": {
+    "verify": "node scripts/verify.mjs",
+    "map": "node scripts/repo-map.js",
+    "scan": "node scripts/repo-audit-scanner.js",
+    "sync": "node scripts/memory-sync.js",
+    "eval": "node evals/grade.mjs",
+    "index": "node scripts/build-index.js",
+    "build:adapters": "node scripts/build-adapters.js",
+    "cli": "node bin/cli.js"
+  },
+  "keywords": [
+    "ai-skills",
+    "prompt-engineering",
+    "gemini",
+    "antigravity",
+    "claude",
+    "agents-md",
+    "anti-hallucination",
+    "multi-agent",
+    "cursor-rules",
+    "senior-engineering-os"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

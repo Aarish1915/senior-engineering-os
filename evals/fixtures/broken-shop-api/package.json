@@ -1,0 +1,9 @@
+{
+  "name": "broken-shop-api-fixture",
+  "version": "0.0.1",
+  "private": true,
+  "description": "INTENTIONAL BENCHMARK FIXTURE WITH PLANTED DEFECTS — DO NOT DEPLOY",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

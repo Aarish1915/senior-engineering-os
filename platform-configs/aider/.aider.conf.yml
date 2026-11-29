@@ -1,0 +1,15 @@
+# Aider configuration for Senior Engineering Skills
+read:
+  - AGENTS.md
+  - GOAL.md
+  - STATE.md
+  - CURRENT_PLAN.md
+  - LESSONS_LEARNED.md
+
+auto-commits: false
+dirty-commits: false
+attribute-author: false
+attribute-committer: false
+map-tokens: 2048
+check-update: false
+stream: true

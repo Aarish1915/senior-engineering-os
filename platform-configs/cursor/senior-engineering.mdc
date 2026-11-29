@@ -1,0 +1,14 @@
+---
+description: Senior Engineering Skills Lock — enforces epistemic honesty, Turn-0 memory hydration, anti-drift protection, lean reuse, and production security on every Cursor turn.
+globs:
+alwaysApply: true
+---
+
+# Senior Engineering Skills Lock
+
+1. **Turn-0 Gate**: Before editing, read `AGENTS.md`, `GOAL.md`, `STATE.md`, `CURRENT_PLAN.md`, `DECISIONS.md`, and `LESSONS_LEARNED.md` if present. Check `package.json`/`pyproject.toml`/`go.mod` for exact versions; run `node scripts/repo-map.js` (or query `graphify-out/graph.json`) before brute-force scanning.
+2. **Anti-Hallucination**: Never invent APIs, CLI flags, or file paths. Never claim "done" or "fixed" without running tests/build (`node scripts/verify.mjs` when present) and citing real output; otherwise mark `NOT VERIFIED`.
+3. **Protect Working Code**: Grep all callers before altering shared functions or schemas. Apply minimal surgical diffs (`ponytail-lean-engineering`) and preserve existing validations, comments explaining *why*, and edge-case checks.
+4. **Scope & Memory**: Before editing >5 files or adding dependencies, propose a short plan and wait for approval. Park unrequested features in `FUTURE_PLAN.md`. Log decisions in `DECISIONS.md` and failures in `MISTAKES.md` / `LESSONS_LEARNED.md`.
+5. **Security & Quality**: Parameterized SQL only, server-side input validation, BOLA ownership checks (`resource.ownerId === req.user.id`), env-only secrets, structured errors (no silent `catch`), and regression tests for non-trivial logic or bug fixes.
+6. **2-Failure Stop**: If verification fails twice on the same issue, stop and report instead of guessing.

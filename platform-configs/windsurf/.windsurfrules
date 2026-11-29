@@ -1,0 +1,9 @@
+# Windsurf Senior Engineering Rules
+
+Always enforce these engineering rules across all edits and chats:
+1. Turn-0 Gate: Read `AGENTS.md`, `GOAL.md`, `STATE.md`, `CURRENT_PLAN.md`, `DECISIONS.md`, and `LESSONS_LEARNED.md` if present. Inspect exact dependency versions before referencing framework APIs. Run `node scripts/repo-map.js` when available.
+2. Zero Hallucination: Separate VERIFIED (observed in files/command output) from BELIEVED/UNKNOWN. Never claim code is done/fixed/working without pasting test/build output; otherwise write `NOT VERIFIED`.
+3. Protect Working Code: Read callers (`grep`) and tests before modifying shared code. Reuse existing repo utilities and stdlib first; avoid over-engineering while keeping validation, security, accessibility, and tests intact.
+4. Scope & Planning: List files before editing; ask first if >5 files or adding new dependencies. Put deferred ideas into `FUTURE_PLAN.md`. If a fix fails verification twice, stop, log in `MISTAKES.md`, and report.
+5. Security Non-Negotiables: Validate inputs server-side, parameterized SQL only, env-only secrets, verify ownership on every protected resource (BOLA/IDOR), no silent catches, DB transactions for money/inventory.
+6. Company Audits & Subagents: Audit existing repos across all lanes (Architecture, Backend, DB, Security, Frontend, QA, DevOps, Lean) citing `file:line`. Give every subagent its targeted specialist role and require it to challenge flawed assumptions.

@@ -1,0 +1,14 @@
+{
+  "name": "senior-engineering-os",
+  "version": "3.1.0",
+  "description": "Universal Senior Engineering OS: 75 skills across CEO-to-specialist roles, anti-hallucination, Turn-0 skill gates, anti-drift hooks, subagent role locks, 9-file project memory, zero-LLM repo mapper/scanner, and A/B evals.",
+  "author": {
+    "name": "Aarish Ali",
+    "url": "https://github.com/Aarish1915"
+  },
+  "homepage": "https://github.com/Aarish1915/senior-engineering-os",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Aarish1915/senior-engineering-os.git"
+  }
+}

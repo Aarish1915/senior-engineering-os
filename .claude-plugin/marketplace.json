@@ -1,0 +1,14 @@
+{
+  "name": "senior-engineering-os",
+  "owner": {
+    "name": "Aarish Ali",
+    "url": "https://github.com/Aarish1915"
+  },
+  "plugins": [
+    {
+      "name": "senior-engineering-os",
+      "source": "./",
+      "description": "75 senior engineering skills, C-suite-to-specialist company orchestration, anti-drift hooks, 9-file memory templates, zero-LLM repo scanner, and A/B evals."
+    }
+  ]
+}
