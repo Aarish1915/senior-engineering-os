@@ -42,4 +42,9 @@ Test whether skills measurably improve Gemini Hydrogen, Claude, or GPT on `evals
 node bin/cli.js eval
 node bin/cli.js eval --report baseline-output.md
 node bin/cli.js eval --report skilled-output.md
+node bin/cli.js eval --compare baseline-output.md skilled-output.md
 ```
+
+## 6. Auto-Routing & Graduated Runtime Gates (`v4.0`)
+- Prompts automatically route across `TRIVIAL`, `SIMPLE`, `TARGETED`, `FULL_STACK`, `COMPANY`, `INCIDENT`, and `BROWNFIELD_AUDIT` tiers (`node bin/cli.js route "<prompt>"`).
+- `PreToolUse` blocks `.env`/secret writes and unread `>40`-line full-file overwrites (`SENIOR_STRICT_GATES=all` enforces strict read-before-any-edit; `SENIOR_STRICT_GATES=0` disables blocking).

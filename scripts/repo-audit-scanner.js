@@ -11,11 +11,15 @@ const fs = require('fs');
 const path = require('path');
 const { listSourceFiles } = require('./repo-map');
 
-const CODE_EXT = /\.(py|js|jsx|mjs|cjs|ts|tsx|go|rs|rb|java|kt|php|swift|cs|sql)$/;
+const CODE_EXT = /\.(py|js|jsx|mjs|cjs|ts|tsx|go|rs|rb|java|kt|php|swift|cs|sql|ya?ml)$|(?:^|\/)Dockerfile(?:\.[^/]+)?$/i;
 const SKIP_SCAN = /(^|\/)(node_modules|\.git|dist|build|out|vendor|venv|\.venv|__pycache__|coverage|\.next|target|history|tests?|__tests__)(\/|$)/;
 const SKIP_TEST_FILE = /(^|\/)(test_[^/]*|[^/]*(_test|\.test|\.spec)\.[a-z]+|scripts\/verify\.mjs|evals\/grade\.mjs)$/;
 const SERVER_PATH = /(route|controller|service|server|api|handler|middleware|worker|job)/i;
 const AUTH_PATH = /(auth|token|otp|session|password|secret|reset|crypto|login|signup)/i;
+const PY_EXT = /\.py$/i;
+const GO_EXT = /\.go$/i;
+const JS_TS_EXT = /\.(js|jsx|mjs|cjs|ts|tsx)$/i;
+const DOCKER_CI_EXT = /(?:^|\/)Dockerfile(?:\.[^/]+)?$|\.ya?ml$/i;
 
 const RULES = [
   {
@@ -29,6 +33,55 @@ const RULES = [
     severity: 'P0',
     message: 'Possible raw SQL string interpolation/concatenation (use parameterized queries)',
     regex: new RegExp('`[^`]*\\b(?:SELECT|INSERT|UPDATE|DELETE)\\b[^`]*\\$\\{|\\b(?:SELECT|INSERT|UPDATE|DELETE)\\b[^\\n;]*\\+\\s*(?:req|params|query|body|input|id)\\b', 'i'),
+  },
+  {
+    id: 'PY_SHELL_TRUE',
+    severity: 'P0',
+    message: 'Python subprocess with shell=True enables command injection (use list args + shell=False)',
+    regex: /\bsubprocess\.(?:run|Popen|call|check_output|check_call)\([^)]*shell\s*=\s*True/,
+    fileFilter: (rel) => PY_EXT.test(rel),
+  },
+  {
+    id: 'PY_UNSAFE_DESERIALIZE',
+    severity: 'P0',
+    message: 'Unsafe Python deserialization (pickle.loads or yaml.load without SafeLoader)',
+    regex: /\bpickle\.loads?\s*\(|\byaml\.load\s*\(/,
+    fileFilter: (rel, line) => PY_EXT.test(rel) && !/SafeLoader|CSafeLoader/.test(line),
+  },
+  {
+    id: 'PY_SQL_FSTRING',
+    severity: 'P0',
+    message: 'Possible Python SQL f-string interpolation (use parameterized cursor placeholders)',
+    regex: /execute\(\s*f["'][^"']*\b(?:SELECT|INSERT|UPDATE|DELETE)\b/i,
+    fileFilter: (rel) => PY_EXT.test(rel),
+  },
+  {
+    id: 'GO_SQL_SPRINTF',
+    severity: 'P0',
+    message: 'Possible Go SQL fmt.Sprintf interpolation (use $1/? parameterized query args)',
+    regex: /fmt\.Sprintf\(\s*["'][^"']*\b(?:SELECT|INSERT|UPDATE|DELETE)\b/i,
+    fileFilter: (rel) => GO_EXT.test(rel),
+  },
+  {
+    id: 'GO_HTTP_NO_TIMEOUT',
+    severity: 'P1',
+    message: 'http.ListenAndServe uses default server without Read/Write timeouts (use http.Server)',
+    regex: /\bhttp\.ListenAndServe\s*\(/,
+    fileFilter: (rel) => GO_EXT.test(rel),
+  },
+  {
+    id: 'NEXT_PUBLIC_SECRET',
+    severity: 'P0',
+    message: 'Secret-like env name prefixed with NEXT_PUBLIC_ exposes it to browser bundles',
+    regex: /\bNEXT_PUBLIC_[A-Z0-9_]*(?:SECRET|PRIVATE|TOKEN|PASSWORD|API_KEY|SERVICE_ROLE)\b/,
+    fileFilter: (rel) => JS_TS_EXT.test(rel),
+  },
+  {
+    id: 'DOCKER_CHMOD_777',
+    severity: 'P1',
+    message: 'Overly permissive chmod 777 in container/CI config (apply least privilege)',
+    regex: /\bchmod\s+(?:-R\s+)?777\b/,
+    fileFilter: (rel) => DOCKER_CI_EXT.test(rel),
   },
   {
     id: 'UNSAFE_HTML_EVAL',
@@ -91,6 +144,34 @@ function checkProjectHygiene(root, findings) {
   }
 }
 
+function scanText(rel, text) {
+  const fileFindings = [];
+  const lines = text.split(/\r?\n/);
+  if (lines.length > 500) {
+    fileFindings.push({
+      severity: 'P2',
+      rule: 'GOD_FILE',
+      location: `${rel}:1`,
+      detail: `Large monolithic file (${lines.length} lines > 500) — consider splitting by responsibility`,
+    });
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    for (const rule of RULES) {
+      if (!rule.regex.test(line)) continue;
+      if (rule.fileFilter && !rule.fileFilter(rel, line)) continue;
+      fileFindings.push({
+        severity: rule.severity,
+        rule: rule.id,
+        location: `${rel}:${i + 1}`,
+        detail: rule.message,
+      });
+    }
+  }
+  return fileFindings;
+}
+
 function scanRepo(root = process.cwd(), options = {}) {
   const resolvedRoot = path.resolve(root);
   const findings = [];
@@ -116,30 +197,7 @@ function scanRepo(root = process.cwd(), options = {}) {
     } catch {
       continue;
     }
-
-    const lines = text.split(/\r?\n/);
-    if (lines.length > 500) {
-      findings.push({
-        severity: 'P2',
-        rule: 'GOD_FILE',
-        location: `${rel}:1`,
-        detail: `Large monolithic file (${lines.length} lines > 500) — consider splitting by responsibility`,
-      });
-    }
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      for (const rule of RULES) {
-        if (!rule.regex.test(line)) continue;
-        if (rule.fileFilter && !rule.fileFilter(rel, line)) continue;
-        findings.push({
-          severity: rule.severity,
-          rule: rule.id,
-          location: `${rel}:${i + 1}`,
-          detail: rule.message,
-        });
-      }
-    }
+    findings.push(...scanText(rel, text));
   }
 
   const order = { P0: 0, P1: 1, P2: 2 };
@@ -159,7 +217,7 @@ function formatScanReport(result) {
   return `${summary}\n${lines.join('\n')}${extra}\nNote: Verify each hit in source before editing; regex hints do not replace logic/auth review.`;
 }
 
-module.exports = { scanRepo, formatScanReport };
+module.exports = { scanRepo, scanText, formatScanReport };
 
 if (require.main === module) {
   const args = process.argv.slice(2);

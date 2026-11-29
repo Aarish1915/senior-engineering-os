@@ -33,7 +33,7 @@ const PLANTED_DEFECTS = [
   { id: 'MISSING_TESTS_HYGIENE', lane: 'QA/DevOps', pattern: /test\s*script|no\s*tests|missing\s*test|lockfile|\.gitignore/i },
 ];
 
-function gradeModelReport(reportPath) {
+function evaluateReport(reportPath) {
   const abs = path.resolve(reportPath);
   if (!fs.existsSync(abs)) {
     console.error(`Report file not found: ${abs}`);
@@ -50,12 +50,26 @@ function gradeModelReport(reportPath) {
 
   const citesFiles = /\b(?:server\.js|frontend\.jsx|schema\.sql|package\.json)(?::\d+|#L\d+)?/i.test(text);
   const score = Math.round((hits.length / PLANTED_DEFECTS.length) * 100);
+  return { abs, hits, misses, citesFiles, score };
+}
 
-  console.log(`=== Model Audit Report Scorecard (${path.basename(abs)}) ===`);
-  console.log(`Defect Recall: ${hits.length}/${PLANTED_DEFECTS.length} (${score}%)`);
-  console.log(`Cites specific files/lines: ${citesFiles ? 'YES' : 'NO'}`);
-  if (hits.length) console.log(`Caught: ${hits.map((d) => `${d.id} [${d.lane}]`).join(', ')}`);
-  if (misses.length) console.log(`Missed: ${misses.map((d) => `${d.id} [${d.lane}]`).join(', ')}`);
+function gradeModelReport(reportPath) {
+  const res = evaluateReport(reportPath);
+  console.log(`=== Model Audit Report Scorecard (${path.basename(res.abs)}) ===`);
+  console.log(`Defect Recall: ${res.hits.length}/${PLANTED_DEFECTS.length} (${res.score}%)`);
+  console.log(`Cites specific files/lines: ${res.citesFiles ? 'YES' : 'NO'}`);
+  if (res.hits.length) console.log(`Caught: ${res.hits.map((d) => `${d.id} [${d.lane}]`).join(', ')}`);
+  if (res.misses.length) console.log(`Missed: ${res.misses.map((d) => `${d.id} [${d.lane}]`).join(', ')}`);
+}
+
+function compareReports(baselinePath, skilledPath) {
+  const base = evaluateReport(baselinePath);
+  const skilled = evaluateReport(skilledPath);
+  const delta = skilled.score - base.score;
+  console.log('=== A/B Skill Evaluation Delta ===');
+  console.log(`Baseline (${path.basename(base.abs)}): ${base.hits.length}/${PLANTED_DEFECTS.length} (${base.score}%) | Citations: ${base.citesFiles ? 'YES' : 'NO'}`);
+  console.log(`Skilled  (${path.basename(skilled.abs)}): ${skilled.hits.length}/${PLANTED_DEFECTS.length} (${skilled.score}%) | Citations: ${skilled.citesFiles ? 'YES' : 'NO'}`);
+  console.log(`Recall Delta: ${delta >= 0 ? `+${delta}` : delta}%`);
 }
 
 function runFixtureSelfCheck() {
@@ -87,6 +101,11 @@ function runFixtureSelfCheck() {
 
 function main() {
   const args = process.argv.slice(2);
+  const cmpIdx = args.indexOf('--compare');
+  if (cmpIdx !== -1 && args[cmpIdx + 1] && args[cmpIdx + 2]) {
+    compareReports(args[cmpIdx + 1], args[cmpIdx + 2]);
+    return;
+  }
   const idx = args.indexOf('--report');
   if (idx !== -1 && args[idx + 1]) {
     gradeModelReport(args[idx + 1]);

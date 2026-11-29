@@ -13,6 +13,8 @@ const {
   SKILL_CATEGORIES,
   copyIfMissingOrForce,
   copyProjectScripts,
+  installGitPreCommitHook,
+  checkAndArchiveSkillConflicts,
   installSinglePlatform,
 } = require('../scripts/platform-installer');
 
@@ -60,7 +62,7 @@ function parseFlags(argv) {
 }
 
 function printHelp() {
-  console.log(`senior-skills v3.1.0 (senior-engineering-os) — Universal Senior Engineering OS CLI
+  console.log(`senior-skills v4.0.0 (senior-engineering-os) — Universal Senior Engineering OS CLI
 
 Usage:
   senior-skills init [targetDir] [--force]
@@ -68,8 +70,10 @@ Usage:
       plus scripts/repo-map.js, repo-audit-scanner.js, and memory-sync.js.
 
   senior-skills install --platform <name> [--target <dir>] [--force]
-      Platforms: gemini-hydrogen | gemini-cli | antigravity | antigravity-global |
-                 claude | codex | cursor | windsurf | copilot | aider | chatgpt | all
+      Platforms: global (antigravity-global + claude-global + gemini-global),
+                 antigravity-global | claude-global | gemini-global | git-global |
+                 antigravity | claude | codex | gemini-cli |
+                 cursor | windsurf | copilot | aider | gemini-hydrogen | chatgpt | all
 
   senior-skills bundle [<bundleName>] [--compact] [--full] [--skills a,b] [--budget <chars>] [--out <file>]
       Export a ready-to-paste prompt bundle.
@@ -79,9 +83,12 @@ Usage:
 
   senior-skills map [targetDir]        Fast zero-LLM codebase symbol, route & table map.
   senior-skills scan [targetDir]       Zero-LLM structural & security mistake pre-scanner.
+  senior-skills route "<prompt>"       Zero-LLM 5-tier task classifier & skill selector.
   senior-skills sync [targetDir]       Check/record git HEAD vs STATE.md freshness (--write).
-  senior-skills eval                   Run the A/B fixture evaluation checks.
-  senior-skills doctor [targetDir]     Check memory files, scripts, hooks, graphify & platforms.
+  senior-skills hook-install [dir]     Install staged pre-commit P0 secret/SQLi guard.
+  senior-skills eval [--report|--compare] Run fixture check or grade/compare LLM reports.
+  senior-skills doctor [dir] [--archive-conflicts]
+      Check memory, scripts, hooks, global installs & duplicate skill shadowing.
   senior-skills verify                 Run the skills repository verification suite.`);
 }
 
@@ -226,8 +233,9 @@ function runScript(relPath, args = []) {
   execFileSync(process.execPath, [target, ...args], { stdio: 'inherit' });
 }
 
-function cmdDoctor(targetDir) {
+function cmdDoctor(targetDir, flags = {}) {
   const dir = path.resolve(targetDir || process.cwd());
+  const os = require('os');
   console.log(`Senior Engineering Skills Doctor (${dir})`);
   console.log(`  Node.js: ${process.version}`);
 
@@ -236,7 +244,7 @@ function cmdDoctor(targetDir) {
   console.log(`  Memory files present (${present.length}/${MEMORY_FILES.length}): ${present.join(', ') || 'none'}`);
   if (missing.length) console.log(`  Memory files missing: ${missing.join(', ')}`);
 
-  for (const s of ['repo-map.js', 'repo-audit-scanner.js', 'memory-sync.js']) {
+  for (const s of ['repo-map.js', 'repo-audit-scanner.js', 'memory-sync.js', 'skill-router.js']) {
     console.log(`  scripts/${s}: ${fs.existsSync(path.join(dir, 'scripts', s)) ? 'present' : 'missing (run init)'}`);
   }
   console.log(`  graphify-out/graph.json: ${fs.existsSync(path.join(dir, 'graphify-out', 'graph.json')) ? 'present (graph-first ready)' : 'not built'}`);
@@ -251,7 +259,58 @@ function cmdDoctor(targetDir) {
     '.agents/rules/senior-engineering.md',
   ];
   const activeConfigs = configs.filter((c) => fs.existsSync(path.join(dir, c)));
-  console.log(`  Platform configs detected: ${activeConfigs.join(', ') || 'none (run install --platform ...)'}`);
+  console.log(`  Project configs detected: ${activeConfigs.join(', ') || 'none'}`);
+
+  const home = os.homedir();
+  const globals = [
+    ['antigravity-global', path.join(home, '.gemini', 'config', 'plugins', 'senior-engineering-os', 'plugin.json')],
+    ['claude-global', path.join(home, '.claude', 'senior-hooks', 'claude-gate.js')],
+    ['gemini-global', path.join(home, '.gemini', 'senior-engineering.md')],
+  ].filter(([, p]) => fs.existsSync(p)).map(([n]) => n);
+  console.log(`  Global installs active: ${globals.join(', ') || 'none (run install --platform global)'}`);
+
+  const conflictRes = checkAndArchiveSkillConflicts(ROOT, Boolean(flags['archive-conflicts']));
+  if (conflictRes.conflicts.length > 0) {
+    if (conflictRes.archivedTo) {
+      console.log(`  Archived ${conflictRes.conflicts.length} duplicate loose skills from ${conflictRes.skillsDir} -> ${conflictRes.archivedTo}`);
+    } else {
+      console.log(`  Duplicate skill warning (${conflictRes.conflicts.length} loose skills in ${conflictRes.skillsDir} overlap senior-engineering-os): ${conflictRes.conflicts.join(', ')}`);
+      console.log('    Run `senior-skills doctor --archive-conflicts` to move duplicates safely to a backup folder.');
+    }
+  } else {
+    console.log('  Duplicate skill conflicts: none');
+  }
+}
+
+function cmdPreCommit(targetDir) {
+  const dir = path.resolve(targetDir || process.cwd());
+  let staged = [];
+  try {
+    staged = execFileSync('git', ['diff', '--cached', '--name-only', '--diff-filter=ACM'], {
+      cwd: dir,
+      encoding: 'utf8',
+    }).split(/\r?\n/).filter(Boolean);
+  } catch {
+    process.exit(0);
+  }
+  const { scanText } = require(path.join(ROOT, 'scripts', 'repo-audit-scanner.js'));
+  const blockers = [];
+  for (const rel of staged) {
+    if (/(^|\/)\.env(?:\.[^/]+)?$/i.test(rel) && !/\.(example|sample|template)$/i.test(rel)) {
+      blockers.push(`[P0] ${rel}: Refusing to commit secret .env file`);
+      continue;
+    }
+    if (/(^|\/)scripts\/repo-audit-scanner\.js$/.test(rel) || /\.md$/i.test(rel)) continue;
+    const abs = path.join(dir, rel);
+    if (!fs.existsSync(abs) || !fs.lstatSync(abs).isFile()) continue;
+    const hits = scanText(rel, fs.readFileSync(abs, 'utf8')).filter((f) => f.severity === 'P0');
+    for (const h of hits) blockers.push(`[${h.severity}] ${h.location} (${h.rule}): ${h.detail}`);
+  }
+  if (blockers.length > 0) {
+    console.error('senior-engineering-os pre-commit gate blocked P0 issue(s):');
+    for (const b of blockers.slice(0, 10)) console.error('  ' + b);
+    process.exit(1);
+  }
 }
 
 function main() {
@@ -282,14 +341,33 @@ function main() {
     case 'scan':
       runScript('scripts/repo-audit-scanner.js', [positionals[1] || process.cwd()]);
       break;
+    case 'route': {
+      const router = require(path.join(ROOT, 'scripts', 'skill-router.js'));
+      const res = router.classifyAndRoute(positionals.slice(1).join(' '), {
+        rootDir: ROOT,
+        isSubagent: Boolean(flags.subagent),
+      });
+      if (flags.json) console.log(JSON.stringify(res, null, 2));
+      else console.log(res.skip ? '[TRIVIAL] No skill overhead needed.' : res.compactDirective);
+      break;
+    }
     case 'sync':
       runScript('scripts/memory-sync.js', [positionals[1] || process.cwd(), ...(flags.write ? ['--write'] : [])]);
       break;
+    case 'hook-install': {
+      const targetRepo = path.resolve(positionals[1] || process.cwd());
+      const hookPath = installGitPreCommitHook(ROOT, path.join(targetRepo, '.git', 'hooks'), Boolean(flags.force));
+      console.log(`Installed staged pre-commit guard -> ${hookPath}`);
+      break;
+    }
+    case 'pre-commit':
+      cmdPreCommit(positionals[1]);
+      break;
     case 'eval':
-      runScript('evals/grade.mjs', positionals.slice(1));
+      runScript('evals/grade.mjs', process.argv.slice(3));
       break;
     case 'doctor':
-      cmdDoctor(positionals[1]);
+      cmdDoctor(positionals[1], flags);
       break;
     case 'verify':
       runScript('scripts/verify.mjs');

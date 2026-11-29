@@ -1,6 +1,6 @@
 {
-  "version": "3.1.0",
-  "totalSkills": 75,
+  "version": "4.0.0",
+  "totalSkills": 77,
   "totalBundles": 11,
   "skills": [
     {
@@ -319,6 +319,13 @@
       "approxTokens": 1436
     },
     {
+      "name": "browser-verification",
+      "category": "workflow",
+      "path": "workflows/browser-verification.md",
+      "description": "Runtime UI & browser verification workflow using Playwright or Chrome DevTools: console errors === 0, HTTP 4xx/5xx network checks, loading/error/offline states, responsive 375px/1440px layout, keyboard a11y, and auth cookie checks.",
+      "approxTokens": 650
+    },
+    {
       "name": "ci-cd-pipeline",
       "category": "workflow",
       "path": "workflows/ci-cd-pipeline.md",
@@ -359,6 +366,13 @@
       "path": "workflows/idea-to-spec.md",
       "description": "Transform a vague idea into a sharp, battle-tested specification through one-question-at-a-time interviewing, divergent option generation, stress-testing, ruthless scope cutting, and GOAL.md / spec.md documentation.",
       "approxTokens": 650
+    },
+    {
+      "name": "incident-response",
+      "category": "workflow",
+      "path": "workflows/incident-response.md",
+      "description": "Production incident triage, mitigation-first rollback, evidence preservation, timeline reconstruction, blameless 5-whys postmortem, and preventive regression gates.",
+      "approxTokens": 623
     },
     {
       "name": "incremental-implementation",

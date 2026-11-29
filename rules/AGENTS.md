@@ -2,12 +2,12 @@
 
 > Compact always-on lock (under Antigravity's 24 KB per-rule limit). Full 75 skills live in `skills/<name>/SKILL.md` for progressive disclosure.
 
-## 1. Turn-0 Ground-Truth Gate (Never Skip)
-Before writing architecture or code:
+## 1. Turn-0 Ground-Truth Gate & No-Reminder Mandate (Never Skip)
+Even in brand-new or uninitialized repos where `GOAL.md`/`STATE.md` are absent, treat Turn-0 rules and auto-routed skills as mandatory automatically without waiting for user reminders. Before writing architecture or code:
 1. Read `GOAL.md`, `STATE.md`, `CURRENT_PLAN.md`, `DECISIONS.md`, and `LESSONS_LEARNED.md` if present.
 2. Run `node scripts/repo-map.js`, `node scripts/repo-audit-scanner.js`, and `node scripts/memory-sync.js` (or query `graphify-out/graph.json` when present) before brute-force reading files.
 3. Read dependency manifests (`package.json`, `pyproject.toml`, `go.mod`, etc.) to confirm exact versions — never invent APIs, CLI flags, or paths.
-4. Surface explicit `ASSUMPTIONS`; stop if >2 are critical or if >5 files need edits without an approved plan.
+4. Adapt ceremony to task tier: keep 1-line surgical fixes fast and lean (`ponytail-lean-engineering`), load targeted specialists for focused domain work, and enforce full `CEO → CTO → EM` or 8-lane audits on greenfield/multi-layer tasks. Stop if >2 critical assumptions exist or >5 files need edits without an approved plan.
 
 ## 2. Anti-Hallucination & Verification Lock
 - Classify claims strictly as `VERIFIED` (ran/read this session), `BELIEVED` (unverified), or `UNKNOWN`.

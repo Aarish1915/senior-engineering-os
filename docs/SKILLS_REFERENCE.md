@@ -20,7 +20,7 @@ Run `node bin/cli.js list` for live inventory from disk.
 - `api-design-mastery`, `database-mastery`, `system-design-patterns`, `cloud-infrastructure`, `application-security-bible`, `performance-engineering`, `data-pipeline-patterns`, `ui-ux-laws`, `mobile-platform-guide`, `ai-application-patterns`, `prompt-engineering-mastery`, `compliance-privacy-and-licensing`, `testing-and-qa-mastery`, `observability-and-sre-bible`, `integrations-and-webhooks-mastery`, `monorepo-and-legacy-refactoring`, `i18n-l10n-engineering`, `mlops-and-llmops-infra`
 
 ## Workflow Protocols (`workflows/`)
-- `brownfield-company-audit`, `ci-cd-pipeline`, `deprecation-and-cleanup`, `git-workflow`, `idea-to-spec`, `research-protocol`, `spec-driven-development`, `plan-then-build`, `incremental-implementation`, `test-driven-development`, `code-review-protocol`, `debugging-protocol`, `migration-protocol`, `shipping-protocol`
+- `brownfield-company-audit`, `browser-verification`, `ci-cd-pipeline`, `code-review-protocol`, `debugging-protocol`, `deprecation-and-cleanup`, `git-workflow`, `idea-to-spec`, `incident-response`, `incremental-implementation`, `migration-protocol`, `plan-then-build`, `research-protocol`, `shipping-protocol`, `spec-driven-development`, `test-driven-development`
 
 ## Quality & Verification Gates (`quality/`)
 - `self-healing-loop`, `verify-before-done`, `doubt-driven-review`, `kill-gate-verification`, `source-verification`, `security-hardening-pass`, `production-readiness`

@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Shared helpers for anti-drift lifecycle hooks across Claude Code, Codex, Qoder, and compatible runners.
+ * Shared helpers for anti-drift lifecycle hooks across Antigravity, Claude Code, Codex, and compatible runners.
  */
 
 const fs = require('fs');
@@ -31,8 +31,35 @@ function shortHash(value) {
   return crypto.createHash('sha256').update(String(value)).digest('hex').slice(0, 12);
 }
 
+let cachedStateDir = null;
+
+function getStateDir() {
+  if (cachedStateDir && !process.env.SENIOR_STATE_DIR && !process.env.CLAUDE_CONFIG_DIR) {
+    return cachedStateDir;
+  }
+  const candidates = [
+    process.env.SENIOR_STATE_DIR,
+    process.env.CLAUDE_CONFIG_DIR,
+    path.join(os.homedir(), '.senior-skills'),
+    path.join(os.tmpdir(), 'senior-skills-state'),
+  ].filter(Boolean);
+  for (const dir of candidates) {
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      const probe = path.join(dir, `.probe-${process.pid}`);
+      fs.writeFileSync(probe, '1', 'utf8');
+      fs.unlinkSync(probe);
+      cachedStateDir = dir;
+      return dir;
+    } catch {
+      // Fall back to next writable state directory when home dir is read-only/sandboxed.
+    }
+  }
+  return path.join(os.tmpdir(), 'senior-skills-state');
+}
+
 function getStateFile(sessionId = '', cwd = process.cwd()) {
-  const base = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.senior-skills');
+  const base = getStateDir();
   const cwdKey = shortHash(path.resolve(cwd));
   const sessPart = sessionId ? `-${shortHash(sessionId)}` : '';
   return path.join(base, `turn-state-${cwdKey}${sessPart}.json`);
@@ -41,9 +68,14 @@ function getStateFile(sessionId = '', cwd = process.cwd()) {
 function readTurnState(sessionId = '', cwd = process.cwd()) {
   try {
     const raw = fs.readFileSync(getStateFile(sessionId, cwd), 'utf8').replace(/^\uFEFF/, '');
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    return {
+      turns: Number(parsed.turns || 0),
+      lastAnchoredAt: Number(parsed.lastAnchoredAt || 0),
+      lastRouteKey: String(parsed.lastRouteKey || ''),
+    };
   } catch {
-    return { turns: 0, lastAnchoredAt: 0 };
+    return { turns: 0, lastAnchoredAt: 0, lastRouteKey: '' };
   }
 }
 
@@ -57,17 +89,21 @@ function writeTurnState(state, sessionId = '', cwd = process.cwd()) {
   }
 }
 
-function resolveRepoMapModule(cwd = process.cwd()) {
+function resolveScriptModule(relPath, cwd = process.cwd()) {
   const candidates = [
-    path.join(path.resolve(cwd), 'scripts', 'repo-map.js'),
-    path.join(REPO_ROOT, 'scripts', 'repo-map.js'),
-  ];
+    path.join(REPO_ROOT, relPath),
+    cwd ? path.join(path.resolve(cwd), relPath) : null,
+  ].filter(Boolean);
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
       return require(candidate);
     }
   }
   return null;
+}
+
+function resolveRepoMapModule(cwd = process.cwd()) {
+  return resolveScriptModule(path.join('scripts', 'repo-map.js'), cwd);
 }
 
 function emitHookContext(hookEventName, additionalContext) {
@@ -110,6 +146,7 @@ module.exports = {
   getStateFile,
   readTurnState,
   writeTurnState,
+  resolveScriptModule,
   resolveRepoMapModule,
   emitHookContext,
   readStdinSafe,

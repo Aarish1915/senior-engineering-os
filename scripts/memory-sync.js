@@ -87,6 +87,9 @@ function getSyncReport(root = process.cwd(), writeCheckpoint = false) {
     }
     if (dirty.length) {
       lines.push(`Dirty working files: ${dirty.slice(0, 15).join(', ')}`);
+      if (dirty.length > 5 && !dirty.some((d) => d.includes('CURRENT_PLAN.md'))) {
+        lines.push(`Scope Warning: ${dirty.length} dirty files changed without updating CURRENT_PLAN.md (>5 file scope rule).`);
+      }
     }
   }
 

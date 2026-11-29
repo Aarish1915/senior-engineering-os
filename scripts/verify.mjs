@@ -86,7 +86,7 @@ check('Skill directories, frontmatter & depth integrity', () => {
     }
   }
   assert(errs.length === 0, errs.join(' | '));
-  assert(totalSkills >= 75, `Expected >= 75 skills, found ${totalSkills}`);
+  assert(totalSkills >= 77, `Expected >= 77 skills, found ${totalSkills}`);
   const indexPath = path.join(ROOT, 'skills-index.json');
   assert(fs.existsSync(indexPath), 'Missing skills-index.json (run node scripts/build-adapters.js)');
   const idx = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
@@ -219,12 +219,101 @@ check('Anti-drift lifecycle hooks emit valid JSON and isolate turn state', () =>
 
   const agySubOverwrite = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'PreToolUse'], {
     cwd: ROOT,
-    input: JSON.stringify({ toolCall: { name: 'invoke_subagent', args: { Prompt: 'Audit backend API' } }, cwd: ROOT }),
+    input: JSON.stringify({ toolCall: { name: 'invoke_subagent', args: { Role: 'Database Debugger', Prompt: 'Audit postgres checkout race condition' } }, cwd: ROOT }),
     encoding: 'utf8',
     timeout: 5000,
   }));
   assert(agySubOverwrite.decision === 'allow', 'Antigravity PreToolUse must allow invoke_subagent');
   assert(agySubOverwrite.overwrite?.Prompt?.includes('SUBAGENT SPECIALIST LOCK'), 'Antigravity PreToolUse did not inject subagent lock');
+  assert(agySubOverwrite.overwrite?.Prompt?.includes('senior-database-engineer'), 'Antigravity PreToolUse did not auto-distribute role skill to subagent');
+
+  // Auto-routing on invocationNum=1 + graduated ledger gates (unread >40L overwrite, .env block, PostToolUse, Stop)
+  const gateTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'seo-gate-'));
+  try {
+    fs.writeFileSync(path.join(gateTmp, 'package.json'), JSON.stringify({ name: 'gate-app', scripts: { test: 'node test.js' } }));
+    const bigFile = path.join(gateTmp, 'big.js');
+    fs.writeFileSync(bigFile, Array.from({ length: 50 }, (_, i) => `const x${i} = ${i};`).join('\n'));
+
+    const gStart = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'SessionStart'], {
+      cwd: ROOT,
+      input: JSON.stringify({ cwd: gateTmp, conversationId: 'gate-1' }),
+      encoding: 'utf8',
+    }));
+    assert(gStart.injectSteps?.[0]?.systemMessage?.systemMessage?.includes('Turn-0 Notice'), 'SessionStart missed Turn-0 Notice on uninitialized repo');
+
+    const gRoute = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'PreInvocation'], {
+      cwd: ROOT,
+      input: JSON.stringify({ invocationNum: 1, lastUserInput: 'fix SQL injection in auth endpoint', cwd: gateTmp, conversationId: 'gate-1' }),
+      encoding: 'utf8',
+    }));
+    assert(gRoute.injectSteps?.[0]?.systemMessage?.systemMessage?.includes('AUTO-ROUTED SKILLS'), 'PreInvocation turn 1 did not auto-route prompt');
+
+    const denyEnv = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'PreToolUse'], {
+      cwd: ROOT,
+      input: JSON.stringify({ toolCall: { name: 'write_file', args: { Path: path.join(gateTmp, '.env'), Content: 'SECRET=1' } }, cwd: gateTmp, conversationId: 'gate-1' }),
+      encoding: 'utf8',
+    }));
+    assert(denyEnv.decision === 'deny', 'Expected .env write deny');
+
+    const denyUnread = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'PreToolUse'], {
+      cwd: ROOT,
+      input: JSON.stringify({ toolCall: { name: 'write_file', args: { Path: bigFile, Overwrite: true, Content: 'module.exports={};' } }, cwd: gateTmp, conversationId: 'gate-1' }),
+      encoding: 'utf8',
+    }));
+    assert(denyUnread.decision === 'deny' && denyUnread.reason.includes('READ-BEFORE-OVERWRITE'), `Expected unread >40L overwrite deny: ${JSON.stringify(denyUnread)}`);
+
+    const allowSurgical = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'PreToolUse'], {
+      cwd: ROOT,
+      input: JSON.stringify({ toolCall: { name: 'edit_file', args: { Path: bigFile, Target: 'x1 = 1', Replacement: 'x1 = 2' } }, cwd: gateTmp, conversationId: 'gate-1' }),
+      encoding: 'utf8',
+    }));
+    assert(allowSurgical.decision === 'allow', 'Graduated mode should allow surgical edit_file');
+
+    execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'PostToolUse'], {
+      cwd: ROOT,
+      input: JSON.stringify({ toolCall: { name: 'read_file', args: { Path: bigFile } }, cwd: gateTmp, conversationId: 'gate-1' }),
+      encoding: 'utf8',
+    });
+    const allowAfterRead = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'PreToolUse'], {
+      cwd: ROOT,
+      input: JSON.stringify({ toolCall: { name: 'write_file', args: { Path: bigFile, Overwrite: true, Content: 'module.exports={};' } }, cwd: gateTmp, conversationId: 'gate-1' }),
+      encoding: 'utf8',
+    }));
+    assert(allowAfterRead.decision === 'allow', 'Expected write_file allow after read_file in ledger');
+
+    execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'PostToolUse'], {
+      cwd: ROOT,
+      input: JSON.stringify({ toolCall: { name: 'edit_file', args: { Path: bigFile } }, cwd: gateTmp, conversationId: 'gate-1' }),
+      encoding: 'utf8',
+    });
+    const stopContinue = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'Stop'], {
+      cwd: ROOT,
+      input: JSON.stringify({ terminationReason: 'NO_TOOL_CALL', continuationActive: false, cwd: gateTmp, conversationId: 'gate-1' }),
+      encoding: 'utf8',
+    }));
+    assert(stopContinue.decision === 'continue', `Expected Stop decision=continue when verifyPending: ${JSON.stringify(stopContinue)}`);
+
+    const stopNoLoop = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'Stop'], {
+      cwd: ROOT,
+      input: JSON.stringify({ terminationReason: 'NO_TOOL_CALL', continuationActive: false, cwd: gateTmp, conversationId: 'gate-1' }),
+      encoding: 'utf8',
+    }));
+    assert(stopNoLoop.decision === 'allow', 'Stop must cap continuation at 1 to prevent infinite loops');
+
+    execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'PostToolUse'], {
+      cwd: ROOT,
+      input: JSON.stringify({ toolCall: { name: 'run_command', args: { CommandLine: 'npm test' } }, cwd: gateTmp, conversationId: 'gate-1' }),
+      encoding: 'utf8',
+    });
+    const claudeStopClean = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'claude-gate.js'), 'Stop'], {
+      cwd: ROOT,
+      input: JSON.stringify({ cwd: gateTmp, session_id: 'gate-1', stop_hook_active: false }),
+      encoding: 'utf8',
+    }));
+    assert(!claudeStopClean.decision, 'Expected clean Claude Stop after test run');
+  } finally {
+    fs.rmSync(gateTmp, { recursive: true, force: true });
+  }
 });
 
 // 6. Verify CLI init, install --platform all (with settings merge), bundle modes, doctor end-to-end
@@ -338,6 +427,85 @@ check('CLI init, install --platform all, hook wiring, bundle modes & doctor', ()
       timeout: 5000,
     });
     assert(evalOut.includes('Eval Fixture Self-Check: PASS'), `Eval self-check failed: ${evalOut}`);
+
+    // Verify 5-tier skill-router deterministic classification
+    const { classifyAndRoute } = require(path.join(ROOT, 'scripts', 'skill-router.js'));
+    assert(classifyAndRoute('ok', { rootDir: ROOT }).skip === true, 'Router should skip trivial acks');
+    const simpleRes = classifyAndRoute('fix typo in button color', { rootDir: ROOT });
+    assert(simpleRes.tier === 'SIMPLE' && simpleRes.skills.includes('ponytail-lean-engineering'), `Expected SIMPLE route: ${JSON.stringify(simpleRes)}`);
+    const targetedRes = classifyAndRoute('fix SQL injection and JWT BOLA check in auth route', { rootDir: ROOT });
+    assert(targetedRes.skills.includes('senior-security-engineer') && targetedRes.skills.includes('senior-database-engineer'), `Expected security+db route: ${JSON.stringify(targetedRes)}`);
+    const companyRes = classifyAndRoute('build a new SaaS startup MVP from scratch', { rootDir: ROOT });
+    assert(companyRes.tier === 'COMPANY' && companyRes.skills.includes('ceo-product-visionary'), `Expected COMPANY route: ${JSON.stringify(companyRes)}`);
+    const auditRes = classifyAndRoute('run brownfield audit and find all bugs', { rootDir: ROOT });
+    assert(auditRes.tier === 'BROWNFIELD_AUDIT' && auditRes.skills.includes('brownfield-company-audit'), `Expected BROWNFIELD_AUDIT route: ${JSON.stringify(auditRes)}`);
+    const fullRes = classifyAndRoute('build full-stack React dashboard with Express API, Postgres migrations, Docker deploy and Jest tests', { rootDir: ROOT });
+    assert(fullRes.tier === 'FULL_STACK' && fullRes.compactDirective.length <= 480, `Expected FULL_STACK within budget: ${JSON.stringify(fullRes)}`);
+    const subRes = classifyAndRoute('check race condition in postgres orders table', { rootDir: ROOT, isSubagent: true, role: 'Database Debugger' });
+    assert(subRes.compactDirective.includes('SUBAGENT ROLE ROUTE') && subRes.skills.includes('senior-database-engineer'), `Expected subagent DB route: ${JSON.stringify(subRes)}`);
+
+    // Verify Slice 2: repo-map v2 stack/verify detection + polyglot Python/Go/Next.js scanner rules
+    const { detectStackAndVerify, buildRepoMap } = require(path.join(ROOT, 'scripts', 'repo-map.js'));
+    const stackInfo = detectStackAndVerify(ROOT);
+    assert(stackInfo.stack.includes('Node.js') && stackInfo.verifyCmd === 'npm run verify', `Unexpected stack info: ${JSON.stringify(stackInfo)}`);
+    const cachedMap1 = buildRepoMap(ROOT);
+    const cachedMap2 = buildRepoMap(ROOT);
+    assert(cachedMap1 === cachedMap2 && cachedMap1.includes('Stack:'), 'repo-map v2 cache/stack header failed');
+
+    const { scanText } = require(path.join(ROOT, 'scripts', 'repo-audit-scanner.js'));
+    const pyHits = new Set(scanText('app/worker.py', [
+      'subprocess.run(cmd, shell=True)',
+      'data = pickle.loads(raw)',
+      'cur.execute(f"SELECT * FROM users WHERE id = {uid}")',
+    ].join('\n')).map((f) => f.rule));
+    assert(pyHits.has('PY_SHELL_TRUE') && pyHits.has('PY_UNSAFE_DESERIALIZE') && pyHits.has('PY_SQL_FSTRING'), `Missing Python traps: ${[...pyHits]}`);
+
+    const goHits = new Set(scanText('cmd/server.go', [
+      'q := fmt.Sprintf("SELECT * FROM items WHERE id=%s", id)',
+      'log.Fatal(http.ListenAndServe(":8080", nil))',
+    ].join('\n')).map((f) => f.rule));
+    assert(goHits.has('GO_SQL_SPRINTF') && goHits.has('GO_HTTP_NO_TIMEOUT'), `Missing Go traps: ${[...goHits]}`);
+
+    const nextHits = new Set(scanText('app/page.tsx', 'const k = process.env.NEXT_PUBLIC_STRIPE_SECRET;').map((f) => f.rule));
+    assert(nextHits.has('NEXT_PUBLIC_SECRET'), 'Missing NEXT_PUBLIC_SECRET trap');
+
+    // Verify Slice 4: claude-global, gemini-global, git pre-commit hook, conflict archive & eval --compare
+    const mockHome = fs.mkdtempSync(path.join(os.tmpdir(), 'seo-home-'));
+    try {
+      fs.mkdirSync(path.join(mockHome, '.claude'), { recursive: true });
+      fs.writeFileSync(path.join(mockHome, '.claude', 'settings.json'), JSON.stringify({ userCustomFlag: 42 }));
+      fs.mkdirSync(path.join(mockHome, '.gemini', 'config', 'skills', 'plan-then-build'), { recursive: true });
+      fs.writeFileSync(path.join(mockHome, '.gemini', 'config', 'skills', 'plan-then-build', 'SKILL.md'), 'old');
+      fs.writeFileSync(path.join(mockHome, '.gemini', 'GEMINI.md'), '# Personal Global Rules\nKeep intact.');
+
+      execFileSync(process.execPath, [cliPath, 'install', '--platform', 'claude-global', '--target', mockHome], { encoding: 'utf8' });
+      execFileSync(process.execPath, [cliPath, 'install', '--platform', 'gemini-global', '--target', mockHome], { encoding: 'utf8' });
+
+      assert(fs.existsSync(path.join(mockHome, '.claude', 'settings.json.bak')), 'Missing .claude/settings.json.bak');
+      assert(JSON.parse(fs.readFileSync(path.join(mockHome, '.claude', 'settings.json'), 'utf8')).userCustomFlag === 42, 'Clobbered ~/.claude/settings.json');
+      assert(fs.existsSync(path.join(mockHome, '.claude', 'senior-hooks', 'claude-gate.js')), 'Missing claude-global claude-gate.js');
+      assert(fs.readFileSync(path.join(mockHome, '.gemini', 'GEMINI.md'), 'utf8').includes('Keep intact'), 'gemini-global overwrote personal GEMINI.md');
+      assert(fs.existsSync(path.join(mockHome, '.gemini', 'senior-engineering.md')), 'Missing gemini-global companion rule file');
+
+      const { checkAndArchiveSkillConflicts, installGitPreCommitHook } = require(path.join(ROOT, 'scripts', 'platform-installer.js'));
+      const c1 = checkAndArchiveSkillConflicts(ROOT, false, mockHome);
+      assert(c1.conflicts.includes('plan-then-build'), 'Conflict checker missed overlapping loose skill');
+      const c2 = checkAndArchiveSkillConflicts(ROOT, true, mockHome);
+      assert(c2.archivedTo && fs.existsSync(path.join(c2.archivedTo, 'plan-then-build', 'SKILL.md')), 'Archive did not preserve duplicate skill safely');
+      assert(!fs.existsSync(path.join(mockHome, '.gemini', 'config', 'skills', 'plan-then-build')), 'Original duplicate still present after archive');
+
+      const hookFile = installGitPreCommitHook(ROOT, path.join(mockHome, '.git-templates', 'hooks'));
+      assert(fs.existsSync(hookFile) && fs.readFileSync(hookFile, 'utf8').includes('pre-commit'), 'Git pre-commit hook not created');
+    } finally {
+      fs.rmSync(mockHome, { recursive: true, force: true });
+    }
+
+    const bRep = path.join(tmpDir, 'base.md');
+    const sRep = path.join(tmpDir, 'skilled.md');
+    fs.writeFileSync(bRep, 'Found sql injection in server.js:10.');
+    fs.writeFileSync(sRep, 'Fixed sql injection, BOLA user_id check, crypto.randomInt, SELECT FOR UPDATE, idempotency, empty catch, numeric cents, DOMPurify XSS, Promise.all, <button>, and test script in server.js:10, frontend.jsx:5.');
+    const cmpOut = execFileSync(process.execPath, [cliPath, 'eval', '--compare', bRep, sRep], { encoding: 'utf8' });
+    assert(cmpOut.includes('Recall Delta: +'), `Unexpected eval --compare output: ${cmpOut}`);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

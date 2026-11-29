@@ -12,15 +12,15 @@ This document records the recurring failure modes observed in Antigravity and mu
 ## 2. Subagents Ignoring Rules or Agreeing Blindly With the Coordinator
 - **Symptom**: Spawned subagents start with a clean context, miss `rules/` or target role skills, and rubber-stamp flawed coordinator assumptions.
 - **Mitigation**:
-  - `hooks/agy-hook.js` (`PreToolUse` on `invoke_subagent`) overwrites `Prompt` with `SUBAGENT_LOCK` automatically.
-  - `hooks/subagent-inject.js` injects the same contract on Claude Code `SubagentStart`.
+  - `hooks/agy-hook.js` (`PreToolUse` on `invoke_subagent`) runs `scripts/skill-router.js` on `{ Role, Prompt }` and automatically injects the matched specialist skill checklist + `SUBAGENT_LOCK` into `overwrite.Prompt`.
+  - `hooks/subagent-inject.js` injects the same contract + role route on Claude Code `SubagentStart`.
   - `meta/company-orchestration-and-subagent-lock.md` enforces Role Brief Contracts and the **Independent Disprove Mandate** (subagents report `CONTRADICTS_COORDINATOR` with `file:line` proof when coordinator assumptions fail verification).
 
-## 3. Skipped Turn-0 Checks & Unverified "Done" Claims
-- **Symptom**: Models start coding before checking `package.json`, git state, or memory files, and report fixes as tested when commands never ran.
+## 3. Skipped Turn-0 Checks, Blind File Overwrites & Unverified "Done" Claims
+- **Symptom**: Models skip Turn-0 checks in uninitialized repos, replace working files blindly via `write_file`, or claim fixes are tested without running verification.
 - **Mitigation**:
-  - `hooks/agy-hook.js` / `hooks/session-start.js` run at `SessionStart` to inject the skill lock, `repo-map.js` summary, and `memory-sync.js` git status.
-  - `core/strict-skill-gate.md`, `core/anti-hallucination.md`, and `quality/verify-before-done.md` separate `VERIFIED` / `BELIEVED` / `UNKNOWN` and require actual command output before claiming completion.
+  - `hooks/agy-hook.js` / `hooks/session-start.js` inject `COMPACT_SKILL_LOCK`, `repo-map.js` (stack + verify cmd), `memory-sync.js` (plus `>5`-file scope-drift warning), Turn-0 notice when `GOAL.md`/`STATE.md` are absent, and top P0/P1 pre-scan hints automatically.
+  - `hooks/ledger.js` enforces graduated `PreToolUse`, `PostToolUse`, and `Stop` gates: blocks `.env`/secret writes and unread `>40`-line full-file overwrites while letting surgical edits flow, tracks post-edit verification runs, and triggers a single-shot `Stop` continuation (`decision: "continue"`) when code changed and runnable tests were skipped.
 
 ## 4. Incomplete Audits on Existing Codebases
 - **Symptom**: Reviewing an existing app produces shallow code-style notes while missing SQL injection, BOLA/IDOR ownership gaps, race conditions, accessibility issues, or CI gaps.

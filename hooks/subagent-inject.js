@@ -2,11 +2,48 @@
 'use strict';
 
 /**
- * SubagentStart / PreToolUse:Task hook.
- * Guarantees every spawned subagent receives the Core Skill Lock and Independent Disprove Mandate
- * so subagents never run skill-unaware or blindly copy coordinator assumptions.
+ * SubagentStart hook for Claude Code / compatible runners.
+ * Injects Core Skill Lock, Independent Disprove Mandate, and role-matched skills.
  */
 
-const { SUBAGENT_LOCK, emitHookContext } = require('./hook-common');
+const path = require('path');
+const {
+  REPO_ROOT,
+  SUBAGENT_LOCK,
+  emitHookContext,
+  readStdinSafe,
+  resolveScriptModule,
+} = require('./hook-common');
 
-emitHookContext('SubagentStart', SUBAGENT_LOCK);
+async function main() {
+  const raw = await readStdinSafe(300);
+  let data = {};
+  try {
+    data = raw ? JSON.parse(raw) : {};
+  } catch {
+    data = {};
+  }
+
+  const promptText = String(data.prompt || data.agent_type || '').trim();
+  const roleHint = String(data.agent_type || '').trim();
+  let extra = '';
+  try {
+    const router = resolveScriptModule(path.join('scripts', 'skill-router.js'), data.cwd || process.cwd());
+    if (router && (promptText || roleHint)) {
+      const routed = router.classifyAndRoute(promptText || roleHint, {
+        rootDir: REPO_ROOT,
+        isSubagent: true,
+        role: roleHint,
+      });
+      if (routed && !routed.skip && routed.compactDirective) {
+        extra = `\n\n${routed.compactDirective}`;
+      }
+    }
+  } catch {
+    // Keep base SUBAGENT_LOCK if router unavailable.
+  }
+
+  emitHookContext('SubagentStart', `${SUBAGENT_LOCK}${extra}`);
+}
+
+main().then(() => process.exit(0));

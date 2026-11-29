@@ -4,103 +4,134 @@
 /**
  * Antigravity native lifecycle hook entrypoint (`agy-customizations/docs/hooks.md`).
  * Events handled:
- *   - SessionStart: injects compact Skill Lock + repo-map + git memory-sync into `injectSteps`
- *   - PreInvocation: re-anchors Skill Lock every 5 invocations or on audit/company/verify triggers
- *   - PreToolUse (invoke_subagent): overwrites subagent Prompt with Role & Disprove Lock
+ *   - SessionStart: injects Skill Lock, diff-first repo-map, memory-sync, Turn-0 check & P0/P1 pre-scan
+ *   - PreInvocation: zero-LLM 5-tier prompt-to-skill auto-routing + 5-turn anti-drift re-anchor
+ *   - PreToolUse: subagent role/disprove injection + graduated secret/.env/unread-overwrite blocks
+ *   - PostToolUse: updates session read/edit/verification ledger
+ *   - Stop: single-shot verification prompt when code changed and runnable tests were skipped
  */
 
-const fs = require('fs');
 const path = require('path');
 const {
   COMPACT_SKILL_LOCK,
-  SUBAGENT_LOCK,
   REPO_ROOT,
   readStdinSafe,
+  readTurnState,
+  writeTurnState,
+  resolveScriptModule,
 } = require('./hook-common');
+const {
+  buildStartupSummary,
+  evaluatePreToolUse,
+  recordPostToolUse,
+  evaluateStopGate,
+} = require('./ledger');
 
 const TRIGGER_RE = /\b(audit|company|reanchor|verify|ship|migrate|security|refactor|cto|ceo|brownfield)\b/i;
 const REANCHOR_INTERVAL = Number(process.env.SENIOR_REANCHOR_TURNS || 5);
 
-function loadModuleFromCandidates(relPath, workspaceDir) {
-  const candidates = [
-    path.join(REPO_ROOT, relPath),
-    workspaceDir ? path.join(path.resolve(workspaceDir), relPath) : null,
-  ].filter(Boolean);
-  for (const c of candidates) {
-    if (fs.existsSync(c)) return require(c);
-  }
-  return null;
+function getWorkspace(data) {
+  return data.cwd || (Array.isArray(data.workspacePaths) && data.workspacePaths[0]) || process.cwd();
+}
+
+function getSessionId(data) {
+  return String(data.conversationId || data.session_id || '');
 }
 
 function handleSessionStart(data) {
-  const workspaceDir = data.cwd || (Array.isArray(data.workspacePaths) && data.workspacePaths[0]) || process.cwd();
-  const parts = [COMPACT_SKILL_LOCK];
-
-  try {
-    const repoMap = loadModuleFromCandidates(path.join('scripts', 'repo-map.js'), workspaceDir);
-    if (repoMap) {
-      const mapOut = repoMap.buildRepoMap(workspaceDir);
-      if (mapOut) parts.push(mapOut);
-    }
-  } catch {
-    // Fail open on map errors so session startup is never blocked.
-  }
-
-  try {
-    const memSync = loadModuleFromCandidates(path.join('scripts', 'memory-sync.js'), workspaceDir);
-    if (memSync) {
-      const syncRes = memSync.getSyncReport(workspaceDir, false);
-      if (syncRes && syncRes.message) parts.push(syncRes.message);
-    }
-  } catch {
-    // Fail open if git sync is unavailable.
-  }
-
+  const workspaceDir = getWorkspace(data);
+  const sessionId = getSessionId(data);
+  writeTurnState({ turns: 0, lastAnchoredAt: Date.now(), lastRouteKey: '' }, sessionId, workspaceDir);
+  const context = buildStartupSummary({
+    workspaceDir,
+    sessionId,
+    loadMod: (rel) => resolveScriptModule(rel, workspaceDir),
+  });
   return {
-    injectSteps: [
-      {
-        systemMessage: {
-          systemMessage: parts.join('\n\n'),
-        },
-      },
-    ],
+    injectSteps: [{ systemMessage: { systemMessage: context } }],
   };
 }
 
 function handlePreInvocation(data) {
+  const workspaceDir = getWorkspace(data);
+  const sessionId = getSessionId(data);
   const invocationNum = Number(data.invocationNum || 0);
   const lastInput = String(data.lastUserInput || '');
-  const shouldAnchor = (invocationNum > 1 && invocationNum % REANCHOR_INTERVAL === 0) || TRIGGER_RE.test(lastInput);
-  if (!shouldAnchor) return {};
+  const state = readTurnState(sessionId, workspaceDir);
 
+  const chunks = [];
+  const shouldAnchor = (invocationNum > 1 && invocationNum % REANCHOR_INTERVAL === 0) || TRIGGER_RE.test(lastInput);
+  if (shouldAnchor) {
+    chunks.push(`[ANTI-DRIFT RE-ANCHOR — Invocation ${invocationNum || '?'}]\n${COMPACT_SKILL_LOCK}`);
+  }
+
+  let nextRouteKey = state.lastRouteKey || '';
+  try {
+    const router = resolveScriptModule(path.join('scripts', 'skill-router.js'), workspaceDir);
+    if (router && lastInput) {
+      const routed = router.classifyAndRoute(lastInput, { rootDir: REPO_ROOT });
+      if (!routed.skip && routed.compactDirective) {
+        const key = `${routed.tier}:${routed.skills.join(',')}`;
+        if (key !== state.lastRouteKey || shouldAnchor) {
+          chunks.push(routed.compactDirective);
+          nextRouteKey = key;
+        }
+      }
+    }
+  } catch {
+    // Fail open on router errors.
+  }
+
+  if (nextRouteKey !== state.lastRouteKey || invocationNum > state.turns) {
+    writeTurnState(
+      { turns: invocationNum || state.turns + 1, lastAnchoredAt: state.lastAnchoredAt || Date.now(), lastRouteKey: nextRouteKey },
+      sessionId,
+      workspaceDir
+    );
+  }
+
+  if (chunks.length === 0) return {};
   return {
-    injectSteps: [
-      {
-        systemMessage: {
-          systemMessage: `[ANTI-DRIFT RE-ANCHOR — Invocation ${invocationNum || '?'}]\n${COMPACT_SKILL_LOCK}`,
-        },
-      },
-    ],
+    injectSteps: [{ systemMessage: { systemMessage: chunks.join('\n\n') } }],
   };
 }
 
 function handlePreToolUse(data) {
+  const workspaceDir = getWorkspace(data);
+  const sessionId = getSessionId(data);
   const toolName = String(data.toolCall?.name || '');
-  if (toolName !== 'invoke_subagent') {
-    return { decision: 'allow' };
-  }
+  const args = data.toolCall?.args || {};
+  return evaluatePreToolUse(
+    toolName,
+    args,
+    workspaceDir,
+    sessionId,
+    (rel) => resolveScriptModule(rel, workspaceDir),
+    REPO_ROOT
+  );
+}
 
-  const prompt = String(data.toolCall?.args?.Prompt || '');
-  if (!prompt || prompt.includes('SUBAGENT SPECIALIST LOCK')) {
-    return { decision: 'allow' };
-  }
+function handlePostToolUse(data) {
+  const workspaceDir = getWorkspace(data);
+  const sessionId = getSessionId(data);
+  const toolName = String(data.toolCall?.name || '');
+  const args = data.toolCall?.args || {};
+  recordPostToolUse(toolName, args, data.error, workspaceDir, sessionId);
+  return {};
+}
 
-  return {
-    decision: 'allow',
-    overwrite: {
-      Prompt: `${prompt}\n\n${SUBAGENT_LOCK}`,
-    },
-  };
+function handleStop(data) {
+  const workspaceDir = getWorkspace(data);
+  const sessionId = getSessionId(data);
+  const reason = evaluateStopGate({
+    workspaceDir,
+    sessionId,
+    loadMod: (rel) => resolveScriptModule(rel, workspaceDir),
+    alreadyContinuing: Boolean(data.continuationActive),
+    reasonOk: !data.terminationReason || data.terminationReason === 'NO_TOOL_CALL',
+  });
+  if (!reason) return { decision: 'allow' };
+  return { decision: 'continue', reason };
 }
 
 async function main() {
@@ -118,6 +149,8 @@ async function main() {
   if (eventName === 'SessionStart') out = handleSessionStart(data);
   else if (eventName === 'PreInvocation') out = handlePreInvocation(data);
   else if (eventName === 'PreToolUse') out = handlePreToolUse(data);
+  else if (eventName === 'PostToolUse') out = handlePostToolUse(data);
+  else if (eventName === 'Stop') out = handleStop(data);
 
   process.stdout.write(JSON.stringify(out));
 }

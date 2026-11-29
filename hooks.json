@@ -16,7 +16,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "invoke_subagent",
+        "matcher": "invoke_subagent|edit_file|write_file|write_to_file|replace_file_content|multi_replace_file_content|run_command",
         "hooks": [
           {
             "type": "command",
@@ -24,6 +24,25 @@
             "timeout": 5
           }
         ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "read_file|view_file|view_file_outline|view_code_item|edit_file|write_file|write_to_file|replace_file_content|multi_replace_file_content|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/agy-hook.js PostToolUse",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./hooks/agy-hook.js Stop",
+        "timeout": 5
       }
     ]
   }

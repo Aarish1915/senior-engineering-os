@@ -26,13 +26,18 @@ cd senior-engineering-os
 npm link   # optional: exposes `senior-skills` globally
 ```
 
-## 2. Install Into Core Antigravity Globally
+## 2. Install Once Globally Across Antigravity, Claude Code & Gemini CLI
 
-To make every Antigravity workspace on your machine inherit the 75 skills, compact <24 KB `rules/AGENTS.md`, and native anti-drift / subagent hooks:
+To make every new and existing workspace inherit the 77 skills, compact `<24 KB` rules, zero-LLM auto-router, and graduated mechanical ledger hooks automatically:
+```bash
+node bin/cli.js install --platform global --force
+node bin/cli.js doctor
+```
+Or install only Antigravity global plugin (`~/.gemini/config/plugins/senior-engineering-os/`):
 ```bash
 node bin/cli.js install --platform antigravity-global --force
 ```
-Installs cleanly into `~/.gemini/config/plugins/senior-engineering-os/` without altering your personal `~/.gemini/GEMINI.md` or `config.json`.
+`global` installs cleanly without overwriting your personal `~/.gemini/GEMINI.md`, creating `.bak` backups before merging existing `~/.claude/settings.json` or `~/.gemini/settings.json`. If duplicate loose skills exist under `~/.gemini/config/skills/`, pass `--archive-conflicts` to `doctor` to move duplicates into a timestamped backup folder safely.
 
 ## 3. Initialize Any Project Repository
 

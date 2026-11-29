@@ -1,6 +1,6 @@
 # Frequently Asked Questions
 
-### 1. Do I need to paste all 75 skills into Gemini Hydrogen or ChatGPT?
+### 1. Do I need to paste all 77 skills into Gemini Hydrogen or ChatGPT?
 No. Pasting the entire library into one chat consumes excessive context. Use `platform-configs/gemini-hydrogen/system-prompt.md` for interactive sessions, or build a focused bundle with `node bin/cli.js bundle company-full-team --compact --out prompt.md` or `--full`.
 
 ### 2. How do I stop long chats from drifting away from rules?

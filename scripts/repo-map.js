@@ -1,16 +1,19 @@
 #!/usr/bin/env node
 /**
- * Fast zero-LLM repository mapper & memory status scanner.
- * Lists exported symbols, CommonJS exports, top-level classes, HTTP routes,
- * SQL tables/Prisma models, and active memory files inside a strict char budget.
+ * Fast zero-LLM repository mapper & memory status scanner (v2).
+ * Auto-detects stack + verify command, prioritizes git-dirty directories,
+ * caches clean/matching git state in os.tmpdir(), and fits inside a char budget.
  */
 
 'use strict';
 
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
+const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 
+const CACHE_VERSION = 2;
 const DEFAULT_BUDGET = Number(process.env.SENIOR_MAP_CHARS || 2400);
 const MAX_FILES = 4000;
 const SRC_EXT = /\.(py|js|jsx|mjs|cjs|ts|tsx|go|rs|rb|java|kt|php|swift|cs|sql|prisma)$/;
@@ -64,6 +67,85 @@ const MEMORY_FILES = [
   'MISTAKES.md',
   'LESSONS_LEARNED.md',
 ];
+
+function shortHash(value) {
+  return crypto.createHash('sha256').update(String(value)).digest('hex').slice(0, 12);
+}
+
+function getGitState(root) {
+  try {
+    const head = execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: 2000,
+    }).trim();
+    const statusRaw = execFileSync('git', ['status', '--short'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      timeout: 2000,
+    });
+    const dirtyFiles = statusRaw
+      .split(/\r?\n/)
+      .filter(Boolean)
+      .map((line) => line.slice(3).trim().replace(/^"(.*)"$/, '$1').replace(/\\/g, '/'));
+    const dirtyDirs = new Set(dirtyFiles.map((f) => (path.dirname(f) === '.' ? '.' : path.dirname(f))));
+    return {
+      isGit: true,
+      head,
+      statusHash: shortHash(statusRaw),
+      dirtyDirs,
+      dirtyFiles,
+    };
+  } catch {
+    return { isGit: false, head: '', statusHash: '', dirtyDirs: new Set(), dirtyFiles: [] };
+  }
+}
+
+function detectStackAndVerify(root) {
+  const tags = [];
+  let verifyCmd = null;
+
+  const pkgPath = path.join(root, 'package.json');
+  if (fs.existsSync(pkgPath)) {
+    tags.push('Node.js');
+    try {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8').replace(/^\uFEFF/, ''));
+      const allDeps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
+      if (allDeps.next) tags.push('Next.js');
+      else if (allDeps.react) tags.push('React');
+      if (allDeps.express || allDeps.fastify || allDeps['@nestjs/core']) tags.push('API');
+      if (allDeps.prisma || allDeps['drizzle-orm'] || allDeps.pg) tags.push('DB');
+      if (pkg.scripts?.verify) verifyCmd = 'npm run verify';
+      else if (pkg.scripts?.test && !String(pkg.scripts.test).includes('no test specified')) verifyCmd = 'npm test';
+      else if (pkg.scripts?.build) verifyCmd = 'npm run build';
+    } catch {
+      // Ignore malformed package.json here; scanner reports it explicitly.
+    }
+  }
+
+  if (!verifyCmd && fs.existsSync(path.join(root, 'scripts', 'verify.mjs'))) {
+    verifyCmd = 'node scripts/verify.mjs';
+  }
+  if (fs.existsSync(path.join(root, 'pyproject.toml')) || fs.existsSync(path.join(root, 'requirements.txt'))) {
+    tags.push('Python');
+    if (!verifyCmd) verifyCmd = 'pytest';
+  }
+  if (fs.existsSync(path.join(root, 'go.mod'))) {
+    tags.push('Go');
+    if (!verifyCmd) verifyCmd = 'go test ./...';
+  }
+  if (fs.existsSync(path.join(root, 'Cargo.toml'))) {
+    tags.push('Rust');
+    if (!verifyCmd) verifyCmd = 'cargo test';
+  }
+
+  return {
+    stack: tags.length ? [...new Set(tags)].join('/') : 'Unknown',
+    verifyCmd,
+  };
+}
 
 function listSourceFiles(root) {
   try {
@@ -141,22 +223,55 @@ function detectMemoryAndGraph(root) {
   const hasGraphify = fs.existsSync(path.join(root, 'graphify-out', 'graph.json'));
   const manifests = ['package.json', 'pyproject.toml', 'requirements.txt', 'go.mod', 'Cargo.toml']
     .filter((f) => fs.existsSync(path.join(root, f)));
+  const { stack, verifyCmd } = detectStackAndVerify(root);
 
   const lines = [];
+  lines.push(`Stack: ${stack}${verifyCmd ? ` | Verify: ${verifyCmd}` : ''}`);
   if (manifests.length) lines.push(`Manifests: ${manifests.join(', ')}`);
   if (hasGraphify) lines.push('Graphify: graphify-out/graph.json present (query graph before full reads)');
   if (presentMemory.length) lines.push(`Memory: ${presentMemory.join(', ')}`);
   return lines;
 }
 
-function buildRepoMap(root = process.cwd(), budget = DEFAULT_BUDGET) {
-  const resolvedRoot = path.resolve(root);
-  const metaLines = detectMemoryAndGraph(resolvedRoot);
+function getCacheFilePath(resolvedRoot) {
+  return path.join(os.tmpdir(), `senior-skills-map-${shortHash(resolvedRoot)}.json`);
+}
 
-  const files = listSourceFiles(resolvedRoot)
+function buildRepoMap(root = process.cwd(), budget = DEFAULT_BUDGET, options = {}) {
+  const resolvedRoot = path.resolve(root);
+  const gitState = getGitState(resolvedRoot);
+  const useCache = gitState.isGit && !options.noCache && process.env.SENIOR_MAP_NO_CACHE !== '1';
+  const cacheKey = `${CACHE_VERSION}|${gitState.head}|${gitState.statusHash}|${budget}`;
+  const cacheFile = getCacheFilePath(resolvedRoot);
+
+  if (useCache) {
+    try {
+      const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
+      if (cached.key === cacheKey && typeof cached.output === 'string') {
+        return cached.output;
+      }
+    } catch {
+      // Cache miss or corrupt; rebuild cleanly.
+    }
+  }
+
+  const metaLines = detectMemoryAndGraph(resolvedRoot);
+  const rawFiles = listSourceFiles(resolvedRoot);
+  const combinedFiles = [...new Set([...rawFiles, ...gitState.dirtyFiles])];
+
+  const isDirtyDir = (filePath) => {
+    const dir = path.dirname(filePath) === '.' ? '.' : path.dirname(filePath);
+    return gitState.dirtyDirs.has(dir);
+  };
+
+  const files = combinedFiles
     .filter((f) => SRC_EXT.test(f) && !SKIP_DIR.test(f) && !SKIP_FILE.test(f))
     .slice(0, MAX_FILES)
-    .sort((a, b) => (PRIORITY_DIR.test(b) - PRIORITY_DIR.test(a)) || a.localeCompare(b));
+    .sort((a, b) =>
+      (isDirtyDir(b) - isDirtyDir(a)) ||
+      (PRIORITY_DIR.test(b) - PRIORITY_DIR.test(a)) ||
+      a.localeCompare(b)
+    );
 
   const dirSymbols = new Map();
   for (const rel of files) {
@@ -183,7 +298,8 @@ function buildRepoMap(root = process.cwd(), budget = DEFAULT_BUDGET) {
     const capPerFile = perFile.length > 8 ? 2 : 5;
     const names = [...new Set(perFile.flatMap((list) => list.slice(0, capPerFile)))];
     const suffix = names.length > 25 ? ', ...' : '';
-    const line = `${dir}/: ${names.slice(0, 25).join(', ')}${suffix}`;
+    const dirtyTag = gitState.dirtyDirs.has(dir) ? ' [modified]' : '';
+    const line = `${dir}/${dirtyTag}: ${names.slice(0, 25).join(', ')}${suffix}`;
     if (used + line.length > budget) {
       omittedDirs++;
       continue;
@@ -192,16 +308,34 @@ function buildRepoMap(root = process.cwd(), budget = DEFAULT_BUDGET) {
     used += line.length + 1;
   }
 
-  if (!lines.length) {
-    return 'Repo map: no indexed source symbols or manifests found in target directory.';
+  let output;
+  if (lines.length <= 1 && !files.length) {
+    output = 'Repo map: no indexed source symbols or manifests found in target directory.';
+  } else {
+    const header = 'Codebase map (reuse existing exports/routes/tables before writing new code; read target lines only when needed):';
+    const footer = omittedDirs ? `\n(${omittedDirs} additional folders omitted to stay within token budget)` : '';
+    output = `${header}\n${lines.join('\n')}${footer}`;
   }
 
-  const header = 'Codebase map (reuse existing exports/routes/tables before writing new code; read target lines only when needed):';
-  const footer = omittedDirs ? `\n(${omittedDirs} additional folders omitted to stay within token budget)` : '';
-  return `${header}\n${lines.join('\n')}${footer}`;
+  if (useCache) {
+    try {
+      fs.writeFileSync(cacheFile, JSON.stringify({ key: cacheKey, output }), 'utf8');
+    } catch {
+      // Cache write failure is non-fatal.
+    }
+  }
+
+  return output;
 }
 
-module.exports = { buildRepoMap, extractSymbols, detectMemoryAndGraph, listSourceFiles, MEMORY_FILES };
+module.exports = {
+  buildRepoMap,
+  extractSymbols,
+  detectMemoryAndGraph,
+  detectStackAndVerify,
+  listSourceFiles,
+  MEMORY_FILES,
+};
 
 if (require.main === module) {
   const target = process.argv[2] || process.cwd();

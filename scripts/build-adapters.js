@@ -43,8 +43,9 @@ function exportAllSkills(root = ROOT) {
     }
   }
 
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const index = buildSkillsIndex(root);
-  index.version = '3.1.0';
+  index.version = pkg.version || '4.0.0';
   fs.writeFileSync(path.join(root, 'skills-index.json'), JSON.stringify(index, null, 2) + '\n', 'utf8');
   return { count, index };
 }
