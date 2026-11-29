@@ -1,38 +1,36 @@
-# Antigravity & AI Agent Failure Modes — Technical Diagnosis & Fixes
+# Antigravity & Long-Chat Failure Modes — Mitigations
 
-This document captures the real failure modes observed in Antigravity and long-running LLM coding sessions, alongside the concrete engineering countermeasures implemented in V2 of this repository.
+This document records the recurring failure modes observed in Antigravity and multi-turn LLM coding sessions, and how the repository enforces mitigations at both rule and hook levels.
 
-## 1. Long-Conversation Skill Drift & Compaction Amnesia
-- **Symptom**: Early in a session, the model follows rules cleanly. After 20–40 turns or context compaction, it stops checking files, hallucinates APIs, and forgets verification rules.
-- **Root Cause**: Turn-0 instructions sit at the start of context and suffer from attention decay ("lost in the middle") or get dropped when older turns compact.
-- **V2 Fix**:
-  - `meta/anti-drift-and-skill-lock.md`: Enforces re-reading `AGENTS.md`, `GOAL.md`, `CURRENT_PLAN.md`, `STATE.md`, and `LESSONS_LEARNED.md` every 5 turns.
-  - `hooks/session-start.js` + `hooks/prompt-reanchor.js`: Re-injects the compact Skill Lock on `startup|resume|clear|compact` and every 5 turns on `UserPromptSubmit`.
-  - Clean session resets backed by 9 small disk memory files eliminate context rot entirely.
+## 1. Long-Chat Skill Drift & Rewriting Working Code
+- **Symptom**: After 10–30 messages or context compaction, the agent forgets core constraints, silently drops edge-case validations, or breaks callers when regenerating whole files.
+- **Mitigation**:
+  - `hooks/agy-hook.js` (`PreInvocation`) + `hooks/prompt-reanchor.js` (`UserPromptSubmit`) re-inject the compact skill lock every `5` turns (`SENIOR_REANCHOR_TURNS`) and whenever high-risk keywords (`audit`, `company`, `reanchor`, `verify`, `ship`, `migrate`, `security`, `refactor`, `cto`, `ceo`, `brownfield`) appear.
+  - `meta/anti-drift-and-skill-lock.md` requires caller `grep`, surgical diffs, and reading `GOAL.md` / `STATE.md` / `CURRENT_PLAN.md` after compaction.
+  - `meta/ponytail-lean-engineering.md` prioritizes existing helpers and minimal diffs without dropping validation, security, tests, or accessibility.
 
-## 2. Destroying Already-Working Code ("Clean Rewrite" Trap)
-- **Symptom**: While fixing a small bug or adding a feature, the model rewrites a working file from memory and silently drops edge cases, validations, or breaks callers elsewhere.
-- **Root Cause**: Editing from stale context without grepping callers or locking existing invariants.
-- **V2 Fix**:
-  - `meta/ponytail-lean-engineering.md`: Requires grepping ALL callers before changing shared code and choosing minimal surgical diffs over whole-file rewrites.
-  - `meta/anti-drift-and-skill-lock.md`: Mandates a Pre-Edit Baseline Invariant check + immediate regression verification + `git diff` review.
+## 2. Subagents Ignoring Rules or Agreeing Blindly With the Coordinator
+- **Symptom**: Spawned subagents start with a clean context, miss `rules/` or target role skills, and rubber-stamp flawed coordinator assumptions.
+- **Mitigation**:
+  - `hooks/agy-hook.js` (`PreToolUse` on `invoke_subagent`) overwrites `Prompt` with `SUBAGENT_LOCK` automatically.
+  - `hooks/subagent-inject.js` injects the same contract on Claude Code `SubagentStart`.
+  - `meta/company-orchestration-and-subagent-lock.md` enforces Role Brief Contracts and the **Independent Disprove Mandate** (subagents report `CONTRADICTS_COORDINATOR` with `file:line` proof when coordinator assumptions fail verification).
 
-## 3. Subagents Ignore Skills & Echo Coordinator Mistakes
-- **Symptom**: Subagents spawned for backend/security/QA work ignore specialist checklists and blindly implement or approve the coordinator's broken assumptions.
-- **Root Cause**: Parent session context does not inherit into child subagents automatically, and coordinators pass vague briefs without specialist mandates.
-- **V2 Fix**:
-  - `meta/company-orchestration-and-subagent-lock.md`: Enforces a 6-part **Role Brief Contract** with an explicit **Independent Disprove Mandate** (`CONTRADICTS_COORDINATOR` status) and disjoint file scope locks.
-  - `hooks/subagent-inject.js`: Automatically injects the Specialist Lock on `SubagentStart` / `PreToolUse:Task`.
+## 3. Skipped Turn-0 Checks & Unverified "Done" Claims
+- **Symptom**: Models start coding before checking `package.json`, git state, or memory files, and report fixes as tested when commands never ran.
+- **Mitigation**:
+  - `hooks/agy-hook.js` / `hooks/session-start.js` run at `SessionStart` to inject the skill lock, `repo-map.js` summary, and `memory-sync.js` git status.
+  - `core/strict-skill-gate.md`, `core/anti-hallucination.md`, and `quality/verify-before-done.md` separate `VERIFIED` / `BELIEVED` / `UNKNOWN` and require actual command output before claiming completion.
 
-## 4. Brownfield Audits Skip Half the System
-- **Symptom**: Asking an AI to "find all bugs in this existing project" yields surface comments on 2 files while missing SQLi/BOLA, race conditions, DB N+1s, broken CI, and frontend empty/offline states.
-- **Root Cause**: Single-pass scanning stops as soon as the model finds 3–4 easy style issues.
-- **V2 Fix**:
-  - `workflows/brownfield-company-audit.md`: Forces deterministic repo mapping first, followed by 8 mandatory isolated lanes (Architecture, Backend, Database, Security, Frontend/UI-UX/Perf, QA, DevOps/SRE, Lean/Debt) requiring `file:line` evidence and ranked P0–P3 slices.
+## 4. Incomplete Audits on Existing Codebases
+- **Symptom**: Reviewing an existing app produces shallow code-style notes while missing SQL injection, BOLA/IDOR ownership gaps, race conditions, accessibility issues, or CI gaps.
+- **Mitigation**:
+  - `workflows/brownfield-company-audit.md` requires checking all 8 specialist lanes (Architecture, Backend/Concurrency, Database, Security, Frontend/UI-UX, QA, DevOps, Lean) with `file:line` evidence and failure scenarios ranked `P0`–`P3`.
+  - `scripts/repo-audit-scanner.js` catches common static traps (`HARDCODED_SECRET`, `SQL_INTERPOLATION`, `UNSAFE_HTML_EVAL`, `SILENT_CATCH`, `WEAK_RANDOM_AUTH`, `SERVER_CONSOLE_LOG`, `MISSING_TEST_SCRIPT`) deterministically in one pass.
 
-## 5. High Token Burn & Slow Scanning on Large Repos
-- **Symptom**: Agents burn tens of thousands of tokens reading full files sequentially on small follow-up tasks.
-- **Root Cause**: No structural map or persistent memory between turns.
-- **V2 Fix**:
-  - `scripts/repo-map.js` (inspired by `ponytail-map.js`): Generates a <2,200-char folder/export map in <2 seconds with **0 LLM tokens**.
-  - `meta/fast-repo-intelligence.md`: Prioritizes `STATE.md` → `graphify` knowledge graph → `repo-map.js` → targeted line-range reads.
+## 5. Slow Context Discovery & Stale Session State
+- **Symptom**: Models burn context reading entire directories instead of reusing existing utilities, and lose state across sessions or IDE restarts.
+- **Mitigation**:
+  - `scripts/repo-map.js` extracts exported ESM/CJS symbols, top-level classes, HTTP routes, SQL tables, Prisma models, and present memory files within a default `2400`-character budget (`SENIOR_MAP_CHARS`) using `0` LLM tokens.
+  - `scripts/memory-sync.js` tracks `git HEAD` against `.senior-skills-sync.json` so stale checkpoints are surfaced immediately on session start.
+  - 9 memory templates in `templates/` separate stable rules (`AGENTS.md`), target goals (`GOAL.md`), immutable baseline (`FIRST_PLAN.md`), active slice (`CURRENT_PLAN.md`), deferred scope (`FUTURE_PLAN.md`), current status (`STATE.md`), architecture decisions (`DECISIONS.md`), incidents (`MISTAKES.md`), and durable rules (`LESSONS_LEARNED.md`).

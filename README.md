@@ -1,116 +1,155 @@
-# 🧠 Senior Engineering OS (`senior-engineering-os`)
+# Senior Engineering OS (`senior-engineering-os`)
 
-> Transform ANY AI model (**Antigravity**, **Gemini Hydrogen**, **Gemini CLI**, **Claude Code**, **OpenAI Codex**, **GPT**, **Cursor**, **Windsurf**, **Copilot**, **Aider**) into a disciplined, truthful, full-stack tech company — from CEO/CTO ideation and zero-LLM codebase scanning to verification-gated production shipping.
+Structured engineering skills, persistent project memory templates, lifecycle hooks, and zero-dependency codebase tooling for AI coding agents and interactive web models.
 
-[![Verify Senior Engineering OS](https://github.com/Aarish1915/senior-engineering-os/actions/workflows/verify.yml/badge.svg)](https://github.com/Aarish1915/senior-engineering-os/actions/workflows/verify.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
-
----
-
-## Why This Exists (Real AI Failure Modes Solved)
-
-AI coding assistants routinely break down in 6 predictable ways:
-1. **Skill drift & amnesia in long chats** → Solved with native runtime anti-drift hooks (`hooks/agy-hook.js`, `hooks/prompt-reanchor.js`), `meta/anti-drift-and-skill-lock.md`, and 9 persistent disk memory files.
-2. **Skipping skills & guessing versions at project start** → Solved with `core/strict-skill-gate.md` (mandatory Turn-0 Ground-Truth Gate).
-3. **Subagents ignoring their skills & echoing the coordinator** → Solved with `meta/company-orchestration-and-subagent-lock.md` (**Independent Disprove Mandate**) + runtime subagent prompt injection (`hooks/agy-hook.js` `PreToolUse:invoke_subagent`, `hooks/subagent-inject.js`).
-4. **Brownfield audits skipping half the stack** → Solved with `workflows/brownfield-company-audit.md` (8 isolated specialist lanes ranked P0–P3).
-5. **Missing business/leadership thinking** → Solved with full company hierarchy: **CEO** → **CTO** → **Engineering Manager** → **Principal/Staff** → **16 Senior Specialists**.
-6. **Slow scanning & massive token burn on large repos** → Solved with zero-LLM `scripts/repo-map.js` + `scripts/repo-audit-scanner.js` + `scripts/memory-sync.js`, `graphify` query-first patterns, and `meta/ponytail-lean-engineering.md`.
+- **75 skill files** across 6 layers (`core`, `roles`, `domains`, `workflows`, `quality`, `meta`), mirrored to `skills/<name>/SKILL.md` for `skills.sh` / Agent Skills discovery and indexed in `skills-index.json`.
+- **Zero external runtime dependencies**: `bin/cli.js` (`senior-skills`), `scripts/*.js`, and `hooks/*.js` run on standard Node.js >= 18.
+- **Persistent project memory**: 9 markdown state templates (`AGENTS.md`, `GOAL.md`, `FIRST_PLAN.md`, `CURRENT_PLAN.md`, `FUTURE_PLAN.md`, `STATE.md`, `DECISIONS.md`, `MISTAKES.md`, `LESSONS_LEARNED.md`).
 
 ---
 
-## ⚡ Quick Install (Zero Dependencies — Node.js >=18)
+## Problems Addressed
 
-### Option 1: Native Ecosystem Plugins & Skills CLI
-```bash
-# Universal Skills CLI (skills.sh)
-npx skills add Aarish1915/senior-engineering-os
+1. **Long-conversation skill drift**: After multiple edits or context compaction, agents drop constraints and rewrite working files from partial memory. Runtime hooks re-anchor rules at session start, every 5 turns (`SENIOR_REANCHOR_TURNS`), and on high-risk keywords (`audit`, `ship`, `migrate`, `security`, `refactor`, `brownfield`).
+2. **Skipped Turn-0 checks & fabricated claims**: Enforces a verification gate separating `VERIFIED`, `BELIEVED`, and `UNKNOWN`, and requires command output before claiming code is fixed or tested.
+3. **Uncontrolled subagent delegation**: Subagents often start without parent rules or blindly agree with flawed coordinator assumptions. `PreToolUse` / `SubagentStart` hooks inject a mandatory Role Brief Contract and an Independent Disprove Mandate.
+4. **Shallow repository reviews**: `workflows/brownfield-company-audit.md` enforces structured passes across architecture, backend/concurrency, database, security, frontend/UI-UX, QA, DevOps, and tech-debt cleanup.
+5. **Wasted context reading whole directories**: `scripts/repo-map.js` extracts exported symbols, routes, SQL tables, and Prisma models locally inside a default `2400`-character budget (`SENIOR_MAP_CHARS`) using zero LLM tokens.
 
-# Antigravity CLI
-agy plugin install https://github.com/Aarish1915/senior-engineering-os
+---
 
-# Gemini CLI / Qwen Code
-gemini extensions install https://github.com/Aarish1915/senior-engineering-os
+## Quick Start
 
-# Claude Code (run as two prompts)
-/plugin marketplace add Aarish1915/senior-engineering-os
-/plugin install senior-engineering-os@senior-engineering-os
-```
-
-### Option 2: Clone + Global / Project CLI (`senior-skills`)
 ```bash
 git clone https://github.com/Aarish1915/senior-engineering-os.git
 cd senior-engineering-os
-npm link   # installs `senior-skills` globally (or run `node bin/cli.js`)
 ```
 
-Install into **core Antigravity globally** (`~/.gemini/config/plugins/senior-engineering-os/`):
+Or install skills directly via the Agent Skills CLI:
+
 ```bash
-senior-skills install --platform antigravity-global
+npx skills add Aarish1915/senior-engineering-os
 ```
 
-Or initialize **any project repository**:
-```bash
-cd /path/to/your/project
-senior-skills init                        # Scaffolds 9 memory files + zero-LLM scripts
-senior-skills install --platform all      # Installs rules/skills/hooks across platforms
-senior-skills map                         # Fast <2s symbol/route/SQL map (0 LLM tokens)
-senior-skills scan                        # Fast <2s static P0-P2 security/mistake pre-scan
-senior-skills sync                        # Check git HEAD vs last verified checkpoint
-```
-
-### Option 3: Windows PowerShell / Linux / macOS One-Step Scripts
-```powershell
-.\install.ps1 -TargetDir "C:\path\to\your\project" -Platform all
-```
-```bash
-./install.sh /path/to/your/project all
-```
-
-### Option 4: Paste Directly Into Gemini Hydrogen / ChatGPT / API
-```bash
-node bin/cli.js bundle company-full-team --compact
-node bin/cli.js bundle company-full-team --full --out prompt.md
-node bin/cli.js bundle brownfield-company-audit --full --out audit-prompt.md
-node bin/cli.js bundle --skills senior-backend-engineer,senior-security-engineer --out custom.md
-```
-Or copy directly from [`platform-configs/gemini-hydrogen/system-prompt.md`](./platform-configs/gemini-hydrogen/system-prompt.md).
-
----
-
-## 🗂️ Architecture Overview (75 Skills + Zero-LLM Tooling)
-
-| Layer | Folder | Count | Purpose |
-|---|---|---|---|
-| **Layer 0: Core** | `core/` | 6 | Epistemic honesty (`VERIFIED`/`BELIEVED`/`UNKNOWN`), Turn-0 strict skill gate, structured thinking, error & comms discipline |
-| **Layer 1: Company & Roles** | `roles/` | 20 | `ceo-product-visionary`, `cto-vp-engineering`, `engineering-manager`, `principal-staff-engineer`, `senior-platform-engineer` + 15 senior IT specialists |
-| **Layer 2: Domains** | `domains/` | 18 | API Design, Database, System Design, Cloud Infra, AppSec Bible, Performance, Data Pipelines, UI/UX Laws, Mobile, AI Apps, Prompt Engineering, Compliance/GDPR/Licensing, Testing/QA Mastery, Observability/SRE, Integrations/Webhooks, Monorepo/Legacy, i18n/l10n, MLOps/LLMOps |
-| **Layer 3: Workflows** | `workflows/` | 14 | `brownfield-company-audit`, `ci-cd-pipeline`, `deprecation-and-cleanup`, `git-workflow`, `idea-to-spec`, `research-protocol`, `spec-driven-development`, `plan-then-build`, `incremental-implementation`, `test-driven-development`, `code-review-protocol`, `debugging-protocol`, `migration-protocol`, `shipping-protocol` |
-| **Layer 4: Quality Gates** | `quality/` | 7 | `self-healing-loop`, `verify-before-done`, `doubt-driven-review`, `kill-gate-verification`, `source-verification`, `security-hardening-pass`, `production-readiness` |
-| **Layer 5: Meta & Anti-Drift** | `meta/` | 10 | `anti-drift-and-skill-lock`, `company-orchestration-and-subagent-lock`, `fast-repo-intelligence`, `project-memory-architecture`, `ponytail-lean-engineering`, `context-engineering`, `agent-loop-design`, `prompt-self-improvement`, `multi-agent-coordination`, `session-checkpointing` |
-| **Standard Exports** | `skills/*/SKILL.md` | 75 | Auto-exported progressive-disclosure skills + `skills-index.json` |
-| **Memory Templates** | `templates/` | 9 | `AGENTS.md`, `GOAL.md`, `FIRST_PLAN.md`, `CURRENT_PLAN.md`, `FUTURE_PLAN.md`, `STATE.md`, `DECISIONS.md`, `MISTAKES.md`, `LESSONS_LEARNED.md` |
-| **Evals, Bundles & Hooks** | `evals/`, `bundles/`, `hooks/` | 6 / 11 / 5 | A/B benchmark fixture + grader (`evals/`), curated bundles, and Antigravity + Claude/Codex anti-drift hooks |
-
----
-
-## 🧪 Verify & Benchmark Any Model
+### Verify Locally
 
 ```bash
 node scripts/verify.mjs
 node bin/cli.js eval
 ```
-Validates YAML frontmatter & depth across all **75 skill files**, `skills/*/SKILL.md` export parity, `skills-index.json`, 9 memory templates, `repo-map.js` + `repo-audit-scanner.js`, Antigravity & Claude/Codex runtime hook contracts, `cli.js init` / `install` / `bundle`, and the `evals/fixtures/broken-shop-api` benchmark.
+
+### Antigravity Global Plugin Install
+
+Installs `plugin.json`, `hooks.json`, `rules/AGENTS.md`, `hooks/`, `scripts/`, and all 75 `skills/<name>/SKILL.md` into `~/.gemini/config/plugins/senior-engineering-os/`:
+
+```bash
+node bin/cli.js install --platform antigravity-global
+```
+
+Pass `--force` when updating an existing installation.
+
+### Per-Project Install
+
+Run inside or targeting any application repository:
+
+```bash
+# 1. Scaffold 9 memory templates + repo-map / scanner / memory-sync scripts
+node /path/to/senior-engineering-os/bin/cli.js init /path/to/your-project
+
+# 2. Install platform config, hooks, and skills
+node /path/to/senior-engineering-os/bin/cli.js install --platform antigravity --target /path/to/your-project
+# Supported --platform values:
+#   antigravity-global | antigravity | claude | codex | gemini-cli |
+#   cursor | windsurf | copilot | aider | gemini-hydrogen | chatgpt | all
+```
+
+Convenience wrappers for `--platform all`:
+
+- POSIX/macOS/Linux: `./install.sh /path/to/your-project`
+- Windows PowerShell: `.\install.ps1 -TargetDir C:\path\to\your-project -Platform all`
 
 ---
 
-## 📚 Documentation
-- [`docs/INSTALLATION.md`](./docs/INSTALLATION.md) — Setup guide across all platforms
-- [`docs/USAGE.md`](./docs/USAGE.md) — Daily workflows (Greenfield Company Mode, Brownfield Audit, Long-Session Memory, A/B Evals)
-- [`docs/ANTIGRAVITY_ISSUES_AND_FIXES.md`](./docs/ANTIGRAVITY_ISSUES_AND_FIXES.md) — Technical root causes of agent drift and fixes
-- [`docs/SKILLS_REFERENCE.md`](./docs/SKILLS_REFERENCE.md) — Complete directory of all 75 skills and 11 bundles
-- [`CHANGELOG.md`](./CHANGELOG.md), [`SECURITY.md`](./SECURITY.md), [`docs/FAQ.md`](./docs/FAQ.md), [`docs/CONTRIBUTING.md`](./docs/CONTRIBUTING.md)
+## Support Tiers by Tool
+
+Runtime enforcement depends on what each host tool supports natively:
+
+| Tool / Environment | Mechanism Installed | Runtime Hook Support |
+| --- | --- | --- |
+| **Antigravity (Global)** | `~/.gemini/config/plugins/senior-engineering-os/` (`plugin.json`, `hooks.json`, `rules/AGENTS.md`, `skills/`) | `SessionStart`, `PreInvocation` re-anchor, `PreToolUse:invoke_subagent` |
+| **Antigravity (Project)** | `AGENTS.md`, `.agents/rules/senior-engineering.md`, `.agents/hooks.json`, `.agents/hooks/`, `.agents/skills/` | `SessionStart`, `PreInvocation`, `PreToolUse:invoke_subagent` |
+| **Claude Code** | `CLAUDE.md`, `.claude/senior-hooks/`, `.claude/settings.json` (merged), `.claude/skills/`, or plugin via `.claude-plugin/` | `SessionStart`, `SubagentStart`, `UserPromptSubmit` |
+| **OpenAI Codex** | `AGENTS.md`, `.codex/senior-hooks/hooks.resolved.json`, `scripts/` | Hook map generated (`hooks.resolved.json`) |
+| **Gemini CLI** | `GEMINI.md`, `.gemini/settings.json` (merged), `.gemini/skills/`, `scripts/`, plus `gemini-extension.json` | Instruction files + skill discovery + CLI scripts |
+| **Cursor / Windsurf / Copilot / Aider** | `.cursor/rules/senior-engineering.mdc`, `.windsurfrules`, `.github/copilot-instructions.md`, `.aider.conf.yml` | Rule files + manual CLI scripts (no native lifecycle hooks) |
+| **Gemini Hydrogen / ChatGPT** | `platform-configs/gemini-hydrogen/*` or exported `senior-skills bundle` prompts | Prompt/custom-instruction tier |
+
+Note: `--platform all` installs project configs for `antigravity`, `gemini-cli`, `cursor`, `windsurf`, `copilot`, `claude`, and `gemini-hydrogen`, plus `scripts/`. Install `codex`, `aider`, `chatgpt`, or `antigravity-global` explicitly when needed.
 
 ---
 
-**License**: MIT — Built by **Aarish Ali**.
+## CLI Commands (`bin/cli.js`)
+
+| Command | Purpose |
+| --- | --- |
+| `node bin/cli.js init [dir] [--force]` | Scaffold `AGENTS.md`..`LESSONS_LEARNED.md` and `scripts/{repo-map,repo-audit-scanner,memory-sync}.js` |
+| `node bin/cli.js install --platform <name> [--target <dir>] [--force]` | Install platform rules, hooks, and skills |
+| `node bin/cli.js bundle [<bundle>] [--compact \| --full] [--skills a,b] [--budget <n>] [--out <file>]` | Export a prompt bundle (default `--compact` budget: `2600` chars) |
+| `node bin/cli.js list [category]` | List skills, `bundles`, or `rules` |
+| `node bin/cli.js map [dir]` | Print exported symbols, routes, tables, and memory file status (`0` LLM tokens) |
+| `node bin/cli.js scan [dir]` | Run deterministic static security/correctness pre-scan |
+| `node bin/cli.js sync [dir] [--write]` | Compare git HEAD vs recorded checkpoint (`.senior-skills-sync.json`) |
+| `node bin/cli.js eval [--report <file>]` | Verify scanner against `evals/fixtures/broken-shop-api/` or grade an audit report |
+| `node bin/cli.js doctor [dir]` | Check memory files, helper scripts, `graphify-out/graph.json`, and active configs |
+| `node bin/cli.js verify` | Run `scripts/verify.mjs` |
+
+---
+
+## Repository Layout
+
+```text
+senior-engineering-skills/
+├── AGENTS.md                 # Repository self-enforcement rules
+├── plugin.json               # Antigravity root plugin manifest
+├── hooks.json                # Antigravity lifecycle hook config
+├── gemini-extension.json     # Gemini CLI extension manifest
+├── .claude-plugin/           # Claude Code plugin & marketplace manifests
+├── bin/cli.js                # Zero-dependency CLI entry point
+├── core/                     # 6 foundational honesty & gating skills
+├── roles/                    # 20 executive & senior engineer roles
+├── domains/                  # 18 deep technical domain references
+├── workflows/                # 14 execution & audit playbooks
+├── quality/                  # 7 verification, review, and security gates
+├── meta/                     # 10 anti-drift, memory, and context-efficiency skills
+├── skills/                   # 75 skills exported as <name>/SKILL.md + skills-index.json
+├── bundles/                  # 11 curated role/task prompt compositions
+├── rules/                    # Compact always-on enforcement rules (<= 24 KB)
+├── templates/                # 9 persistent markdown memory templates
+├── platform-configs/         # Templates for 9 coding tools & web models
+├── hooks/                    # Antigravity, Claude Code & Codex hook handlers
+├── scripts/                  # verify.mjs, repo-map.js, repo-audit-scanner.js, memory-sync.js, installers
+├── evals/                    # Broken benchmark fixture + deterministic grader
+└── docs/                     # Setup, usage, troubleshooting, and skill index
+```
+
+---
+
+## Benchmark & Static Eval Fixture
+
+`evals/fixtures/broken-shop-api/` contains 12 intentional defects spanning SQL injection, BOLA/IDOR, hardcoded secrets, weak OTP randomness, inventory race conditions, missing idempotency, empty `catch` blocks, float money columns, `dangerouslySetInnerHTML`, fetch waterfalls, non-semantic interactive `<div>`s, and missing test scripts.
+
+- Run static self-check (`repo-map.js` + `repo-audit-scanner.js`): `node bin/cli.js eval`
+- Grade an LLM audit markdown report against all 12 defects: `node evals/grade.mjs --report audit-output.md`
+
+---
+
+## Documentation
+
+- [Installation Guide](docs/INSTALLATION.md)
+- [Usage Playbook](docs/USAGE.md)
+- [Full Skills Reference (75 Skills + 11 Bundles)](docs/SKILLS_REFERENCE.md)
+- [Antigravity Failure Modes & Mitigations](docs/ANTIGRAVITY_ISSUES_AND_FIXES.md)
+- [FAQ](docs/FAQ.md)
+- [Contributing](docs/CONTRIBUTING.md)
+- [Security Policy](SECURITY.md)
+- [Changelog](CHANGELOG.md)

@@ -1,5 +1,7 @@
 {
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "senior-engineering-os",
+  "description": "75 engineering role, domain, workflow, quality, and anti-drift skills with C-suite-to-specialist orchestration, 9 memory templates, lifecycle hooks, zero-LLM repo mapping/scanning, and A/B evals.",
   "owner": {
     "name": "Aarish Ali",
     "url": "https://github.com/Aarish1915"
@@ -7,8 +9,9 @@
   "plugins": [
     {
       "name": "senior-engineering-os",
+      "description": "75 senior engineering skills, C-suite-to-specialist company orchestration, anti-drift hooks, 9-file memory templates, zero-LLM repo mapper/scanner, and A/B evals.",
       "source": "./",
-      "description": "75 senior engineering skills, C-suite-to-specialist company orchestration, anti-drift hooks, 9-file memory templates, zero-LLM repo scanner, and A/B evals."
+      "category": "productivity"
     }
   ]
 }
