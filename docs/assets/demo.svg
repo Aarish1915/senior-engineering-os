@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 410" width="880" height="410" role="img" aria-label="Senior Engineering OS Terminal Demo">
+  <rect width="880" height="410" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <rect width="880" height="36" rx="10" fill="#161b22"/>
+  <rect y="26" width="880" height="10" fill="#161b22"/>
+  <circle cx="22" cy="18" r="6" fill="#ff5f56"/>
+  <circle cx="42" cy="18" r="6" fill="#ffbd2e"/>
+  <circle cx="62" cy="18" r="6" fill="#27c93f"/>
+  <text x="440" y="22" text-anchor="middle" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">senior-engineering-os — terminal</text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
+    <text x="24" y="64" fill="#79c0ff">$ node bin/cli.js route "build SaaS stripe checkout with postgres and react"</text>
+    <text x="24" y="86" fill="#3fb950">[AUTO-ROUTED SKILLS — FULL_STACK | workflows/incremental-implementation.md]</text>
+    <text x="24" y="106" fill="#c9d1d9">Load/apply: skills/incremental-implementation/SKILL.md, senior-backend-engineer, senior-database-engineer, senior-frontend-engineer</text>
+    <text x="24" y="126" fill="#8b949e">- Build thin verified vertical slices across API + DB + UI + Tests; check callers before edits</text>
+
+    <text x="24" y="162" fill="#79c0ff">$ PreToolUse Gate (hooks/agy-hook.js)</text>
+    <text x="24" y="184" fill="#f85149">DENY  write_file(".env")               -&gt; SECURITY GATE: Refusing direct agent write to .env</text>
+    <text x="24" y="204" fill="#f85149">DENY  write_file("src/auth.js", &gt;40L)  -&gt; READ-BEFORE-OVERWRITE GATE: Read file before full overwrite</text>
+    <text x="24" y="224" fill="#d29922">STOP  NO_TOOL_CALL (verifyPending)     -&gt; decision: "continue" (run npm test before finishing)</text>
+    <text x="24" y="244" fill="#3fb950">ALLOW invoke_subagent("Security")      -&gt; Auto-injected Role Skill + Independent Disprove Mandate</text>
+
+    <text x="24" y="282" fill="#79c0ff">$ node scripts/verify.mjs &amp;&amp; node bin/cli.js eval</text>
+    <text x="24" y="304" fill="#c9d1d9">Verified 77 skill files across 6 layers (+ skills/*/SKILL.md &amp; skills-index.json)</text>
+    <text x="24" y="324" fill="#3fb950">Summary: 6 passed, 0 failed.</text>
+    <text x="24" y="344" fill="#3fb950">Eval Fixture Self-Check: PASS (7/7 static traps + routes + SQL tables caught)</text>
+    <text x="24" y="378" fill="#8b949e">Zero npm dependencies · Node.js &gt;= 18 · Antigravity, Claude Code, Gemini CLI, Codex, Cursor, Copilot</text>
+  </g>
+</svg>

@@ -6,6 +6,8 @@ Zero-dependency skills, persistent project memory templates, automatic prompt-to
 - **Zero external runtime dependencies**: `bin/cli.js` (`senior-skills`), `scripts/*.js`, and `hooks/*.js` run on standard Node.js >= 18.
 - **Install once globally, works across new & existing repos**: `SessionStart` + `PreInvocation` + `UserPromptSubmit` auto-map the repo, pre-scan P0/P1 traps, and route every prompt or subagent to the right skills without manual reminders.
 
+![Senior Engineering OS Terminal Demo](docs/assets/demo.svg)
+
 ---
 
 ## Problems Addressed
