@@ -1,6 +1,6 @@
 ---
 name: compliance-privacy-and-licensing
-description: "Engineering reference for GDPR/DPDP/CCPA privacy, PII minimization, right-to-erasure pipelines, PCI-DSS scope minimization, HIPAA safeguards, SOC2 audit trails, and open-source license risk (GPL/AGPL contamination)."
+description: "GDPR/DPDP/CCPA PII minimization, erasure, PCI/HIPAA safeguards, SOC2, GPL/AGPL risk."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

@@ -1,6 +1,6 @@
 ---
 name: ponytail-lean-engineering
-description: "Solves AI over-engineering, bloat, and wasted token/code output while protecting safety. Enforces the Reuse-First Rung Ladder, shortest complete diff, caller checks before edits, and explicit shortcut debt comments without ever cutting validation, security, tests, or accessibility."
+description: "Reuse-first minimal complete diff; grep callers first; never cut safety/tests/a11y."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

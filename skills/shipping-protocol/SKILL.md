@@ -1,6 +1,6 @@
 ---
 name: shipping-protocol
-description: "Pre-launch checklist, staged rollout, monitoring setup, rollback plan. Don't just yeet to production."
+description: "Pre-launch checklist, staged rollout, monitoring alerts, and tested rollback plan."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

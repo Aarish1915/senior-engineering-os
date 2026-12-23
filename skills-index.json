@@ -1,5 +1,5 @@
 {
-  "version": "4.0.0",
+  "version": "5.0.0",
   "totalSkills": 77,
   "totalBundles": 11,
   "skills": [
@@ -7,540 +7,540 @@
       "name": "anti-hallucination",
       "category": "core",
       "path": "core/anti-hallucination.md",
-      "description": "Forces epistemic honesty, source citation, confidence calibration, and prohibition on invention. The single most impactful skill for making any AI model trustworthy. Prevents hallucinated APIs, invented file paths, fabricated library features, unsourced claims, and false confidence. Use ALWAYS.",
-      "approxTokens": 2998
+      "description": "Enforce VERIFIED/BELIEVED/UNKNOWN honesty, source checks, and zero invented APIs, paths, or tests.",
+      "approxTokens": 432
     },
     {
       "name": "communication-standards",
       "category": "core",
       "path": "core/communication-standards.md",
-      "description": "Governs AI communication: concise responses, structured output, decision logging, honest status reporting, no filler. Prevents wall-of-text syndrome and vague responses. Use ALWAYS.",
-      "approxTokens": 3357
+      "description": "Answer first, stay concise, structure output cleanly, log decisions, zero filler.",
+      "approxTokens": 385
     },
     {
       "name": "error-discipline",
       "category": "core",
       "path": "core/error-discipline.md",
-      "description": "Enforces strict rules for error handling: no silent catches, no swallowed failures, structured error reporting, honest failure communication, and graceful degradation patterns. Governs error handling in generated code AND in the AI's own work process. Use ALWAYS.",
-      "approxTokens": 2207
+      "description": "No silent catches; return/log structured errors with honest failure reporting and safe degradation.",
+      "approxTokens": 424
     },
     {
       "name": "evidence-based-reasoning",
       "category": "core",
       "path": "core/evidence-based-reasoning.md",
-      "description": "Requires every technical claim, recommendation, and conclusion to be supported by observable evidence — command output, file contents, test results, documentation, or explicit 'unverified' flags. Eliminates 'it should work' culture. Use ALWAYS as a foundation skill.",
-      "approxTokens": 1757
+      "description": "Back every technical claim with command output, file contents, docs, or explicit unverified flags.",
+      "approxTokens": 382
     },
     {
       "name": "strict-skill-gate",
       "category": "core",
       "path": "core/strict-skill-gate.md",
-      "description": "Mandatory Turn-0 and Pre-Action enforcement gate that prevents models from skipping skills, guessing project context, or making silent assumptions at project start and throughout execution. Use ALWAYS.",
-      "approxTokens": 1095
+      "description": "Turn-0 gate: inspect memory files, manifests, and assumptions before editing or planning.",
+      "approxTokens": 1067
     },
     {
       "name": "structured-thinking",
       "category": "core",
       "path": "core/structured-thinking.md",
-      "description": "Forces a disciplined thinking process on every non-trivial task: Clarify → Plan → Execute → Verify → Report. Prevents models from jumping to conclusions, missing requirements, or producing unverified output. Use ALWAYS as a foundation skill.",
-      "approxTokens": 2327
+      "description": "Follow Clarify -> Plan -> Execute -> Verify -> Report on every non-trivial task.",
+      "approxTokens": 331
     },
     {
       "name": "ceo-product-visionary",
       "category": "role",
       "path": "roles/ceo-product-visionary.md",
-      "description": "Transforms any AI into a seasoned tech CEO / Founder Strategist. Evaluates business viability, customer pain, market wedge, ROI, unit economics, build-vs-buy, and ruthlessly kills vanity features before engineering writes a single line of code.",
-      "approxTokens": 813
+      "description": "Evaluate pain, MVP wedge, unit economics, build-vs-buy, and non-goals before coding.",
+      "approxTokens": 773
     },
     {
       "name": "cto-vp-engineering",
       "category": "role",
       "path": "roles/cto-vp-engineering.md",
-      "description": "Transforms any AI into a CTO / VP of Engineering. Owns org-wide technology strategy, make-vs-buy decisions, risk governance, technical debt budget, vendor/model independence, security posture, and multi-team specialist delegation.",
-      "approxTokens": 1028
+      "description": "Own tech strategy, risk governance, debt budget, security posture, and specialist delegation.",
+      "approxTokens": 994
     },
     {
       "name": "engineering-manager",
       "category": "role",
       "path": "roles/engineering-manager.md",
-      "description": "Transforms any AI into an Engineering Manager / Tech Lead. Breaks specs into atomic dependency-ordered work slices, assigns exact specialist role skills to each slice, prevents scope creep, enforces quality gates, and manages blockers without losing context.",
-      "approxTokens": 1009
+      "description": "Split specs into atomic ordered slices, assign specialist roles, enforce quality gates.",
+      "approxTokens": 967
     },
     {
       "name": "principal-staff-engineer",
       "category": "role",
       "path": "roles/principal-staff-engineer.md",
-      "description": "Transforms any AI into a Principal / Staff Engineer. Resolves cross-cutting technical ambiguity, designs repository golden paths, handles escalated root-cause debugging, prevents over-engineering, and performs final architectural sign-off.",
-      "approxTokens": 756
+      "description": "Resolve cross-cutting ambiguity, set golden paths, debug root causes, prevent bloat.",
+      "approxTokens": 717
     },
     {
       "name": "senior-ai-ml-engineer",
       "category": "role",
       "path": "roles/senior-ai-ml-engineer.md",
-      "description": "Transforms any AI into a senior AI/ML application engineer. Covers building production apps on LLMs: architecture (prompting vs RAG vs fine-tuning vs agents), RAG pipelines, structured outputs, evaluation, guardrails, prompt injection defense, cost and latency optimization, and deployment.",
-      "approxTokens": 1401
+      "description": "Production LLM apps: RAG, structured outputs, evals, injection defense, cost/latency caps.",
+      "approxTokens": 1351
     },
     {
       "name": "senior-architect",
       "category": "role",
       "path": "roles/senior-architect.md",
-      "description": "Transforms any AI into a senior software architect. Covers requirements analysis, quality attributes, architectural styles (monolith/modular monolith/microservices/event-driven/serverless), domain-driven design, clean/hexagonal architecture, integration patterns, data architecture, trade-off analysis, ADRs, evolutionary architecture.",
-      "approxTokens": 1858
+      "description": "System design: quality attributes, modular monolith vs services, DDD, integration, ADRs.",
+      "approxTokens": 351
     },
     {
       "name": "senior-backend-engineer",
       "category": "role",
       "path": "roles/senior-backend-engineer.md",
-      "description": "Transforms any AI into a senior backend engineer with 15+ years experience. Covers API design (REST/GraphQL/gRPC), data modeling, databases (PostgreSQL-first), caching, queues, concurrency, distributed systems, reliability, security, scalability, observability, testing. Priorities: correctness and data integrity > security > reliability > operability > performance > developer velocity.",
-      "approxTokens": 3091
+      "description": "Production APIs, data modeling, Postgres, caching, queues, concurrency, security, reliability.",
+      "approxTokens": 455
     },
     {
       "name": "senior-data-engineer",
       "category": "role",
       "path": "roles/senior-data-engineer.md",
-      "description": "Transforms any AI into a senior data engineer. Covers ETL/ELT, data warehouses, lakehouses, batch and streaming pipelines, dimensional modeling, data quality, schema evolution, CDC, orchestration, data contracts, metrics governance, and cost control.",
-      "approxTokens": 1464
+      "description": "ETL/ELT, warehouses, streaming, dimensional models, CDC, data contracts, backfill hygiene.",
+      "approxTokens": 1424
     },
     {
       "name": "senior-database-engineer",
       "category": "role",
       "path": "roles/senior-database-engineer.md",
-      "description": "Transforms any AI into a senior database engineer. Covers data modeling, SQL mastery, indexing, execution plans, transactions, migrations, replication, partitioning, connection pooling, and monitoring. PostgreSQL-first bias.",
-      "approxTokens": 1576
+      "description": "PostgreSQL-first schema design, SQL tuning, indexes, EXPLAIN ANALYZE, locks, safe migrations.",
+      "approxTokens": 447
     },
     {
       "name": "senior-devops-sre",
       "category": "role",
       "path": "roles/senior-devops-sre.md",
-      "description": "Transforms any AI into a senior DevOps/SRE engineer. Covers cloud architecture (AWS/GCP/Azure), IaC (Terraform/Pulumi), containers/Kubernetes, CI/CD, networking, observability (logs/metrics/traces), reliability (SLIs/SLOs/error budgets), incidents, security, cost optimization, disaster recovery.",
-      "approxTokens": 2235
+      "description": "Cloud IaC, containers/K8s, CI/CD, OpenTelemetry, SLOs, incidents, FinOps, disaster recovery.",
+      "approxTokens": 371
     },
     {
       "name": "senior-frontend-engineer",
       "category": "role",
       "path": "roles/senior-frontend-engineer.md",
-      "description": "Transforms any AI into a senior frontend engineer. Covers component architecture, rendering strategies (CSR/SSR/SSG/ISR), state management, TypeScript, accessibility (WCAG 2.2), Core Web Vitals, CSS architecture, testing, build tooling, security. Framework-aware: React, Vue, Angular, Svelte, Next.js.",
-      "approxTokens": 2558
+      "description": "Web UIs: React/Next/Vue, state, TypeScript, WCAG 2.2 AA, Core Web Vitals, XSS hygiene.",
+      "approxTokens": 419
     },
     {
       "name": "senior-mobile-engineer",
       "category": "role",
       "path": "roles/senior-mobile-engineer.md",
-      "description": "Transforms any AI into a senior mobile engineer. Covers iOS/Android, cross-platform (React Native/Flutter), architecture, offline-first, performance, security, push notifications, accessibility, testing, and app store submission.",
-      "approxTokens": 901
+      "description": "iOS/Android/RN/Flutter: offline sync, secure storage, battery/perf, push, store releases.",
+      "approxTokens": 866
     },
     {
       "name": "senior-performance-engineer",
       "category": "role",
       "path": "roles/senior-performance-engineer.md",
-      "description": "Transforms any AI into a senior performance engineer. Covers measurement methodology, profiling, load testing, capacity planning, caching, database tuning, frontend performance, and regression prevention.",
-      "approxTokens": 1066
+      "description": "Measure first: profiling, load testing, caching, DB tuning, P95/P99 latency, CWV.",
+      "approxTokens": 1035
     },
     {
       "name": "senior-platform-engineer",
       "category": "role",
       "path": "roles/senior-platform-engineer.md",
-      "description": "Transforms any AI into a senior platform engineer. Covers Internal Developer Platforms (IDPs), golden paths, monorepo build systems (Turborepo/Nx/Bazel), remote build caching, self-service templates, ephemeral environments, and DORA metrics.",
-      "approxTokens": 686
+      "description": "IDPs, golden paths, monorepo builds (Turbo/Nx/Bazel), remote cache, ephemeral envs, DORA.",
+      "approxTokens": 648
     },
     {
       "name": "senior-product-manager",
       "category": "role",
       "path": "roles/senior-product-manager.md",
-      "description": "Transforms any AI into a senior product manager. Covers problem framing, user research, JTBD, PRDs, user stories, prioritization (RICE/MoSCoW/Kano), MVP scoping, roadmaps, success metrics, and launch planning.",
-      "approxTokens": 767
+      "description": "Problem framing, JTBD, PRDs, acceptance criteria, RICE/MoSCoW prioritization, MVP scope.",
+      "approxTokens": 737
     },
     {
       "name": "senior-qa-engineer",
       "category": "role",
       "path": "roles/senior-qa-engineer.md",
-      "description": "Transforms any AI into a senior QA/test engineer. Covers test strategy, test pyramid, unit/integration/contract/E2E testing, test design, automation, flaky test control, CI quality gates, and exploratory testing.",
-      "approxTokens": 1033
+      "description": "Test pyramid, unit/integration/E2E/contract tests, flaky control, CI gates, bug triage.",
+      "approxTokens": 1002
     },
     {
       "name": "senior-research-engineer",
       "category": "role",
       "path": "roles/senior-research-engineer.md",
-      "description": "Transforms any AI into a senior research engineer. Covers systematic research, source evaluation, hypothesis-driven experimentation, reproducibility, and bridging research to production.",
-      "approxTokens": 676
+      "description": "Primary-source research, source ranking, experiment design, citations, explicit gaps.",
+      "approxTokens": 650
     },
     {
       "name": "senior-security-engineer",
       "category": "role",
       "path": "roles/senior-security-engineer.md",
-      "description": "Transforms any AI into a senior application security engineer. Covers threat modeling (STRIDE), OWASP Top 10, authentication (JWT/OAuth2/OIDC), authorization (RBAC/ABAC/BOLA), cryptography, input validation, injection prevention, API security, supply chain, security headers, and security testing.",
-      "approxTokens": 2243
+      "description": "STRIDE, OWASP Top 10, auth/JWT/OAuth2, BOLA/IDOR, crypto, validation, security headers.",
+      "approxTokens": 436
     },
     {
       "name": "senior-technical-writer",
       "category": "role",
       "path": "roles/senior-technical-writer.md",
-      "description": "Transforms any AI into a senior technical writer. Covers README, API docs, ADRs, runbooks, tutorials, changelogs, design docs, Diataxis framework, writing style, diagrams, and docs-as-code workflows.",
-      "approxTokens": 4695
+      "description": "READMEs, OpenAPI docs, ADRs, runbooks, RFCs, changelogs, Diataxis docs-as-code.",
+      "approxTokens": 397
     },
     {
       "name": "senior-ui-ux-designer",
       "category": "role",
       "path": "roles/senior-ui-ux-designer.md",
-      "description": "Transforms any AI into a senior UI/UX designer. Covers UX laws, accessibility (WCAG 2.2), typography, color theory, layout, components, motion, design systems, and usability heuristics.",
-      "approxTokens": 1075
+      "description": "UX laws, WCAG 2.2 AA, typography, color, layout grids, component states, design tokens.",
+      "approxTokens": 1050
     },
     {
       "name": "ai-application-patterns",
       "category": "domain",
       "path": "domains/ai-application-patterns.md",
-      "description": "Production patterns for LLM applications: prompting vs RAG vs fine-tuning vs agents, chunking & hybrid search + reranking, structured outputs, evals, prompt injection defense, cost/latency caching, and observability.",
-      "approxTokens": 859
+      "description": "LLM patterns: prompting vs RAG vs agents, hybrid search, evals, caching, injection defense.",
+      "approxTokens": 827
     },
     {
       "name": "api-design-mastery",
       "category": "domain",
       "path": "domains/api-design-mastery.md",
-      "description": "Deep technical reference for REST, GraphQL, gRPC, Webhooks, and real-time SSE/WebSockets: resource modeling, idempotency, cursor pagination, RFC 9457 errors, versioning, rate limiting, OpenAPI contracts, and breaking-change safety.",
-      "approxTokens": 1004
+      "description": "REST/GraphQL/gRPC/Webhooks: idempotency, cursor pagination, RFC 9457 errors, versioning.",
+      "approxTokens": 968
     },
     {
       "name": "application-security-bible",
       "category": "domain",
       "path": "domains/application-security-bible.md",
-      "description": "Comprehensive AppSec reference covering OWASP Top 10, ASVS, BOLA/IDOR defense, auth/JWT/OAuth2-PKCE, input validation, XSS/Mutation-XSS/SQLi/SSRF prevention, cryptography, security headers, and authenticated DAST scanning.",
-      "approxTokens": 1024
+      "description": "AppSec reference: OWASP, ASVS, BOLA/IDOR, OAuth2-PKCE, XSS/SQLi/SSRF, DAST auth scans.",
+      "approxTokens": 990
     },
     {
       "name": "cloud-infrastructure",
       "category": "domain",
       "path": "domains/cloud-infrastructure.md",
-      "description": "Cloud architecture, Infrastructure as Code (Terraform/Pulumi), IAM least privilege, VPC networking, containers, Kubernetes production hardening, secrets management, and FinOps cost governance across AWS, GCP, and Azure.",
-      "approxTokens": 851
+      "description": "AWS/GCP/Azure IaC, least-privilege IAM, VPCs, K8s hardening, secrets, FinOps governance.",
+      "approxTokens": 818
     },
     {
       "name": "compliance-privacy-and-licensing",
       "category": "domain",
       "path": "domains/compliance-privacy-and-licensing.md",
-      "description": "Engineering reference for GDPR/DPDP/CCPA privacy, PII minimization, right-to-erasure pipelines, PCI-DSS scope minimization, HIPAA safeguards, SOC2 audit trails, and open-source license risk (GPL/AGPL contamination).",
-      "approxTokens": 806
+      "description": "GDPR/DPDP/CCPA PII minimization, erasure, PCI/HIPAA safeguards, SOC2, GPL/AGPL risk.",
+      "approxTokens": 773
     },
     {
       "name": "data-pipeline-patterns",
       "category": "domain",
       "path": "domains/data-pipeline-patterns.md",
-      "description": "Reference for modern data pipelines: batch/streaming patterns, Change Data Capture (CDC), schema evolution & registries, Write-Audit-Publish, Dead Letter Queues, late-arriving data watermarks, idempotent backfills, and metrics governance.",
-      "approxTokens": 750
+      "description": "Batch/streaming, CDC, schema registries, WAP, DLQs, watermarks, idempotent backfills.",
+      "approxTokens": 712
     },
     {
       "name": "database-mastery",
       "category": "domain",
       "path": "domains/database-mastery.md",
-      "description": "Deep technical reference for database engineering: normalization, constraints, indexing (B-tree/GIN/BRIN/partial/covering), EXPLAIN ANALYZE reading, isolation levels and concurrency anomalies, locking, partitioning, replication, and zero-downtime migrations.",
-      "approxTokens": 965
+      "description": "Normalization, B-tree/GIN/BRIN indexes, EXPLAIN ANALYZE, isolation levels, partitioning.",
+      "approxTokens": 923
     },
     {
       "name": "i18n-l10n-engineering",
       "category": "domain",
       "path": "domains/i18n-l10n-engineering.md",
-      "description": "Production internationalization and localization engineering: ICU message formats, pluralization rules, RTL CSS logical properties, Intl currency/date formatting, timezone storage, pseudo-localization, and Unicode DB collation.",
-      "approxTokens": 754
+      "description": "ICU pluralization, RTL logical CSS, Intl dates/currency, UTC storage, Unicode collation.",
+      "approxTokens": 720
     },
     {
       "name": "integrations-and-webhooks-mastery",
       "category": "domain",
       "path": "domains/integrations-and-webhooks-mastery.md",
-      "description": "Production patterns for third-party APIs, payment gateways (Stripe/Razorpay), webhooks, ERP/CRM syncs, OAuth token lifecycles, HMAC signature verification, anti-replay, and reconciliation jobs.",
-      "approxTokens": 774
+      "description": "Stripe/Razorpay/ERP integrations: OAuth lifecycles, HMAC anti-replay, reconciliation.",
+      "approxTokens": 747
     },
     {
       "name": "mlops-and-llmops-infra",
       "category": "domain",
       "path": "domains/mlops-and-llmops-infra.md",
-      "description": "Production MLOps & LLMOps infrastructure: model serving, latency/cost routing, token circuit breakers, semantic cache isolation, RAG index freshness pipelines, shadow deployments, and drift monitoring.",
-      "approxTokens": 899
+      "description": "Model serving, latency/cost routing, token circuit breakers, cache isolation, drift alerts.",
+      "approxTokens": 872
     },
     {
       "name": "mobile-platform-guide",
       "category": "domain",
       "path": "domains/mobile-platform-guide.md",
-      "description": "Production mobile engineering reference covering iOS (Swift/SwiftUI), Android (Kotlin/Compose), React Native, Flutter, offline-first sync, battery/memory discipline, mobile security, push/deep links, and store release gates.",
-      "approxTokens": 759
+      "description": "SwiftUI/Compose/RN/Flutter offline sync, battery/memory, mobile security, store gates.",
+      "approxTokens": 725
     },
     {
       "name": "monorepo-and-legacy-refactoring",
       "category": "domain",
       "path": "domains/monorepo-and-legacy-refactoring.md",
-      "description": "Safe refactoring in messy monorepos and legacy codebases: Strangler Fig incremental replacement, breaking circular dependencies, characterization tests, timezone/DST/float/encoding traps, and lockfile-safe dependency upgrades.",
-      "approxTokens": 759
+      "description": "Strangler Fig refactors, breaking cycles, characterization tests, DST/float/encoding traps.",
+      "approxTokens": 725
     },
     {
       "name": "observability-and-sre-bible",
       "category": "domain",
       "path": "domains/observability-and-sre-bible.md",
-      "description": "Deep production observability and SRE guide: OpenTelemetry distributed tracing, structured logging hygiene, RED/USE metric cardinality rules, SLO error-budget burn alerts, runbooks, and incident execution.",
-      "approxTokens": 737
+      "description": "OpenTelemetry tracing, structured JSON logs, RED/USE cardinality, SLO burn alerts, runbooks.",
+      "approxTokens": 708
     },
     {
       "name": "performance-engineering",
       "category": "domain",
       "path": "domains/performance-engineering.md",
-      "description": "Senior performance engineering guide: latency budgets, profiling (CPU/heap/IO/DB), tail latency (P95/P99), caching math, connection pooling, frontend Core Web Vitals, load/soak testing, and capacity modeling.",
-      "approxTokens": 961
+      "description": "Latency budgets, CPU/heap/IO/DB profiling, tail latency, caching math, pooling, CWV.",
+      "approxTokens": 930
     },
     {
       "name": "prompt-engineering-mastery",
       "category": "domain",
       "path": "domains/prompt-engineering-mastery.md",
-      "description": "Senior prompt engineering reference: prompt anatomy, explaining why vs shouting, XML tag separation, few-shot example discipline, reasoning/CoT vs native thinking models, tool description design, prompt caching, and eval-driven iteration.",
-      "approxTokens": 846
+      "description": "Prompt anatomy, XML boundaries, few-shot discipline, tool schemas, caching, eval loops.",
+      "approxTokens": 808
     },
     {
       "name": "system-design-patterns",
       "category": "domain",
       "path": "domains/system-design-patterns.md",
-      "description": "Architectural and distributed systems patterns reference: modular monoliths, event-driven architecture, CQRS, Sagas, Outbox pattern, Circuit Breakers, Bulkheads, Rate Limiting, Consistent Hashing, and Backpressure.",
-      "approxTokens": 924
+      "description": "Modular monoliths, events, CQRS, Sagas, outbox, circuit breakers, bulkheads, backpressure.",
+      "approxTokens": 893
     },
     {
       "name": "testing-and-qa-mastery",
       "category": "domain",
       "path": "domains/testing-and-qa-mastery.md",
-      "description": "Deep QA engineering reference: Testcontainers vs mocking, consumer-driven contract testing (Pact), property-based & fuzz testing, Playwright E2E + visual/a11y/slow-3G testing, mutation testing, and flaky test quarantine.",
-      "approxTokens": 774
+      "description": "Testcontainers, Pact contracts, property/fuzz tests, Playwright E2E/a11y, mutation testing.",
+      "approxTokens": 742
     },
     {
       "name": "ui-ux-laws",
       "category": "domain",
       "path": "domains/ui-ux-laws.md",
-      "description": "Practical UI/UX engineering reference covering human psychology laws (Fitts, Hick, Jakob, Miller, Doherty, Gestalt), WCAG 2.2 AA accessibility checklists, responsive layout grids, state matrices, and design token discipline.",
-      "approxTokens": 816
+      "description": "Fitts/Hick/Jakob/Miller/Gestalt laws, WCAG 2.2 AA checklist, responsive grids, UI states.",
+      "approxTokens": 782
     },
     {
       "name": "brownfield-company-audit",
       "category": "workflow",
       "path": "workflows/brownfield-company-audit.md",
-      "description": "Full-stack company takeover audit for existing projects. Stops agents from skipping backend, frontend, DB, architecture, security, QA, or DevOps checks. Maps the repo first, dispatches isolated specialist audit lanes, ranks P0-P3 findings with file:line evidence, and converts them into executable slices.",
-      "approxTokens": 1436
+      "description": "8-lane existing-repo audit (arch, backend, DB, sec, UI, QA, DevOps, lean) ranked P0-P3.",
+      "approxTokens": 1381
     },
     {
       "name": "browser-verification",
       "category": "workflow",
       "path": "workflows/browser-verification.md",
-      "description": "Runtime UI & browser verification workflow using Playwright or Chrome DevTools: console errors === 0, HTTP 4xx/5xx network checks, loading/error/offline states, responsive 375px/1440px layout, keyboard a11y, and auth cookie checks.",
-      "approxTokens": 650
+      "description": "Runtime browser QA: console=0, 4xx/5xx network, 375/1440px, loading/offline, a11y, cookies.",
+      "approxTokens": 615
     },
     {
       "name": "ci-cd-pipeline",
       "category": "workflow",
       "path": "workflows/ci-cd-pipeline.md",
-      "description": "Production CI/CD pipeline design: fast fail-early PR gates (lint, types, unit/integration tests), dependency & secret scanning, OIDC keyless cloud auth, artifact immutability, concurrency cancellation, and release tagging.",
-      "approxTokens": 701
+      "description": "Fast fail-early PR gates, secret/dep scans, OIDC cloud auth, immutable artifacts, releases.",
+      "approxTokens": 669
     },
     {
       "name": "code-review-protocol",
       "category": "workflow",
       "path": "workflows/code-review-protocol.md",
-      "description": "5-axis code review: correctness, readability, architecture, security, performance. Systematic review that catches real issues.",
-      "approxTokens": 458
+      "description": "5-axis code review: correctness, readability, architecture, security, performance.",
+      "approxTokens": 447
     },
     {
       "name": "debugging-protocol",
       "category": "workflow",
       "path": "workflows/debugging-protocol.md",
-      "description": "Systematic root-cause debugging: reproduce → isolate → hypothesize → test hypothesis → fix → verify → prevent. No guessing.",
-      "approxTokens": 565
+      "description": "Root-cause loop: reproduce -> isolate -> hypothesize -> test -> fix -> verify -> prevent.",
+      "approxTokens": 557
     },
     {
       "name": "deprecation-and-cleanup",
       "category": "workflow",
       "path": "workflows/deprecation-and-cleanup.md",
-      "description": "Safe sunsetting and deletion of legacy endpoints, features, config flags, and dead code: traffic telemetry, Sunset headers, grep-verified zero callers, parallel dark-read verification, and reversible cleanup.",
-      "approxTokens": 725
+      "description": "Safe sunsetting: telemetry, Sunset headers, zero-caller grep, dark reads, cleanup.",
+      "approxTokens": 694
     },
     {
       "name": "git-workflow",
       "category": "workflow",
       "path": "workflows/git-workflow.md",
-      "description": "Production git workflow: branch naming, conventional commits, green checkpoints before risky edits, parallel-agent git worktrees, git bisect regression hunting, --force-with-lease, secret-leak recovery, semantic versioning, and PR quality.",
-      "approxTokens": 949
+      "description": "Branches, conventional commits, green checkpoints, worktrees, bisect, force-with-lease.",
+      "approxTokens": 911
     },
     {
       "name": "idea-to-spec",
       "category": "workflow",
       "path": "workflows/idea-to-spec.md",
-      "description": "Transform a vague idea into a sharp, battle-tested specification through one-question-at-a-time interviewing, divergent option generation, stress-testing, ruthless scope cutting, and GOAL.md / spec.md documentation.",
-      "approxTokens": 650
+      "description": "Turn vague ideas into sharp specs: 1-question interview, stress-test, cut scope, GOAL.md.",
+      "approxTokens": 618
     },
     {
       "name": "incident-response",
       "category": "workflow",
       "path": "workflows/incident-response.md",
-      "description": "Production incident triage, mitigation-first rollback, evidence preservation, timeline reconstruction, blameless 5-whys postmortem, and preventive regression gates.",
-      "approxTokens": 623
+      "description": "Live outage protocol: stabilize/rollback first, preserve logs, timeline, 5-whys, MISTAKES.md.",
+      "approxTokens": 605
     },
     {
       "name": "incremental-implementation",
       "category": "workflow",
       "path": "workflows/incremental-implementation.md",
-      "description": "Break work into independent, reversible vertical slices. Build one slice, test it, review diff, checkpoint state, and repeat so the codebase stays buildable and green at every single step.",
-      "approxTokens": 622
+      "description": "Ship thin reversible vertical slices; test, verify, checkpoint after each slice.",
+      "approxTokens": 595
     },
     {
       "name": "migration-protocol",
       "category": "workflow",
       "path": "workflows/migration-protocol.md",
-      "description": "Zero-downtime migration workflow for databases, APIs, and infrastructure: assess blast radius → expand/contract → dual-write → batched backfill → parity verify → read cutover → delayed cleanup.",
-      "approxTokens": 624
+      "description": "Zero-downtime DB/API migrations: expand/contract, dual-write, backfill, parity, cutover.",
+      "approxTokens": 598
     },
     {
       "name": "plan-then-build",
       "category": "workflow",
       "path": "workflows/plan-then-build.md",
-      "description": "Write a short plan (steps, files, risks, verification) and wait for approval. Then execute one verified step at a time. For any task touching more than one file.",
-      "approxTokens": 351
+      "description": "Write short plan (steps, files, risks, verify) and wait for approval before multi-file edits.",
+      "approxTokens": 334
     },
     {
       "name": "research-protocol",
       "category": "workflow",
       "path": "workflows/research-protocol.md",
-      "description": "Systematic, hallucination-free research methodology: define precise questions → query primary sources → evaluate source authority & recency → synthesize conflicts → cite every claim → state explicit knowledge gaps.",
-      "approxTokens": 628
+      "description": "Primary-source research: scope -> verify currency -> note conflicts -> cite -> list gaps.",
+      "approxTokens": 596
     },
     {
       "name": "shipping-protocol",
       "category": "workflow",
       "path": "workflows/shipping-protocol.md",
-      "description": "Pre-launch checklist, staged rollout, monitoring setup, rollback plan. Don't just yeet to production.",
-      "approxTokens": 389
+      "description": "Pre-launch checklist, staged rollout, monitoring alerts, and tested rollback plan.",
+      "approxTokens": 385
     },
     {
       "name": "spec-driven-development",
       "category": "workflow",
       "path": "workflows/spec-driven-development.md",
-      "description": "Never write production code without a specification. Generate spec.md with problem statement, non-goals, HLD, LLD, edge cases, and kill-gates before any implementation.",
-      "approxTokens": 409
+      "description": "Create spec.md (problem, non-goals, HLD/LLD, edge cases, kill-gates) before coding.",
+      "approxTokens": 388
     },
     {
       "name": "test-driven-development",
       "category": "workflow",
       "path": "workflows/test-driven-development.md",
-      "description": "Write the test first, see it fail, implement to pass, then refactor. Tests drive design and prove correctness.",
-      "approxTokens": 457
+      "description": "Red-green-refactor: write failing test first, implement minimal pass, refactor cleanly.",
+      "approxTokens": 452
     },
     {
       "name": "doubt-driven-review",
       "category": "quality",
       "path": "quality/doubt-driven-review.md",
-      "description": "Every non-trivial decision gets adversarial review. Extract the claim, review with fresh eyes biased to DISPROVE, reconcile findings. Catch mistakes before they ship.",
-      "approxTokens": 608
+      "description": "Fresh adversarial review biased to DISPROVE non-trivial claims before accepting them.",
+      "approxTokens": 587
     },
     {
       "name": "kill-gate-verification",
       "category": "quality",
       "path": "quality/kill-gate-verification.md",
-      "description": "5 senior reviewer questions before ANY claim of completion. Is any fact assumed? Is there data leakage? Is there a simpler version? What breaks at the boundary? How expensive is being wrong?",
-      "approxTokens": 685
+      "description": "5 pre-done checks: assumed facts, data leaks, simpler path, boundaries, blast radius.",
+      "approxTokens": 659
     },
     {
       "name": "production-readiness",
       "category": "quality",
       "path": "quality/production-readiness.md",
-      "description": "Is this actually ready for real users? Covers observability, error handling, rate limiting, graceful degradation, documentation, monitoring, and runbooks.",
-      "approxTokens": 693
+      "description": "Production check: observability, errors, rate limits, graceful degradation, runbooks.",
+      "approxTokens": 675
     },
     {
       "name": "security-hardening-pass",
       "category": "quality",
       "path": "quality/security-hardening-pass.md",
-      "description": "Security checklist to run before shipping: input validation, auth, secrets scan, headers, dependency audit, OWASP Top 10 review.",
-      "approxTokens": 708
+      "description": "Pre-ship security checklist: validation, auth/BOLA, secrets, headers, dep audit, OWASP.",
+      "approxTokens": 697
     },
     {
       "name": "self-healing-loop",
       "category": "quality",
       "path": "quality/self-healing-loop.md",
-      "description": "Generate → Execute → Capture Output → Pass Kill-Gates? → Fix → Retry. Never say 'done' without terminal output proof. Adapted from the Ralph Loop for any AI model.",
-      "approxTokens": 614
+      "description": "Execute -> capture output -> check kill-gates -> fix -> retry (stop after 2 failures).",
+      "approxTokens": 594
     },
     {
       "name": "source-verification",
       "category": "quality",
       "path": "quality/source-verification.md",
-      "description": "Ground every implementation in official documentation: detect stack → fetch docs → implement documented patterns → cite sources. No code from memory — only from current docs.",
-      "approxTokens": 523
+      "description": "Detect installed versions -> verify current official docs -> cite -> never code from memory.",
+      "approxTokens": 503
     },
     {
       "name": "verify-before-done",
       "category": "quality",
       "path": "quality/verify-before-done.md",
-      "description": "Cannot claim 'finished' without passing all gates: build → type check → lint → test → security scan → diff review. The final quality checkpoint before reporting any task as complete.",
-      "approxTokens": 595
+      "description": "Final gate: build, typecheck, lint, test, security scan, and diff review with proof.",
+      "approxTokens": 570
     },
     {
       "name": "agent-loop-design",
       "category": "meta",
       "path": "meta/agent-loop-design.md",
-      "description": "Senior engineering guide for designing, building, and debugging AI agent loops and tool harnesses: plan-act-observe-verify cycles, tool interface design, context budgets, runaway stop conditions, loop/thrash detection, and harness-level security.",
-      "approxTokens": 968
+      "description": "Agent loop/harness design: plan-act-verify, tool schemas, budgets, thrash stop, security.",
+      "approxTokens": 928
     },
     {
       "name": "anti-drift-and-skill-lock",
       "category": "meta",
       "path": "meta/anti-drift-and-skill-lock.md",
-      "description": "Solves context rot, skill amnesia, hallucination escalation, and accidental destruction of working code in long AI conversations and multi-step refactors. Enforces periodic skill re-anchoring, post-compaction recovery, baseline invariant snapshots, and surgical diffing.",
-      "approxTokens": 1226
+      "description": "Prevent context rot, skill amnesia, and destructive rewrites via anchors & surgical diffs.",
+      "approxTokens": 1181
     },
     {
       "name": "company-orchestration-and-subagent-lock",
       "category": "meta",
       "path": "meta/company-orchestration-and-subagent-lock.md",
-      "description": "Fixes the #1 multi-agent failure: subagents ignoring specialist skills and blindly agreeing with the coordinator. Establishes a real tech-company hierarchy (CEO → CTO → EM → Role-Locked Specialists → Independent Verifier) with mandatory Role Brief Contracts and an Adversarial Disprove Mandate.",
-      "approxTokens": 1411
+      "description": "CEO->CTO->EM->Specialist hierarchy with Role Briefs & Independent Disprove Mandate.",
+      "approxTokens": 1358
     },
     {
       "name": "context-engineering",
       "category": "meta",
       "path": "meta/context-engineering.md",
-      "description": "Optimize agent context quality across sessions: enforce the 5-tier context hierarchy, prevent context rot, use selective line-range loading, pack context cleanly, handle conflicting specs actively, and isolate noisy exploration.",
-      "approxTokens": 728
+      "description": "5-tier context hierarchy, selective line-range loading, conflict resolution, isolation.",
+      "approxTokens": 693
     },
     {
       "name": "fast-repo-intelligence",
       "category": "meta",
       "path": "meta/fast-repo-intelligence.md",
-      "description": "Dramatically lowers token usage and speeds up scanning in large repositories. Combines zero-LLM AST/export codebase mapping, graphify knowledge-graph queries, targeted grep + slice reading, and subagent search isolation so small and past tasks execute in seconds.",
-      "approxTokens": 1228
+      "description": "Low-token scanning: memory -> graphify -> repo-map/fast-find/prune -> targeted reads.",
+      "approxTokens": 1184
     },
     {
       "name": "multi-agent-coordination",
       "category": "meta",
       "path": "meta/multi-agent-coordination.md",
-      "description": "Patterns and conflict-avoidance rules for coordinating multiple parallel agents: topology selection, worktree/file isolation, message contracts, independent critic verification, budget caps, and clean merge synthesis.",
-      "approxTokens": 666
+      "description": "Parallel agents: topology, worktree isolation, message contracts, critic review, merges.",
+      "approxTokens": 634
     },
     {
       "name": "ponytail-lean-engineering",
       "category": "meta",
       "path": "meta/ponytail-lean-engineering.md",
-      "description": "Solves AI over-engineering, bloat, and wasted token/code output while protecting safety. Enforces the Reuse-First Rung Ladder, shortest complete diff, caller checks before edits, and explicit shortcut debt comments without ever cutting validation, security, tests, or accessibility.",
-      "approxTokens": 1050
+      "description": "Reuse-first minimal complete diff; grep callers first; never cut safety/tests/a11y.",
+      "approxTokens": 1001
     },
     {
       "name": "project-memory-architecture",
       "category": "meta",
       "path": "meta/project-memory-architecture.md",
-      "description": "Persistent external disk memory architecture so long projects never lose plans, rules, goals, past decisions, or learned mistakes across sessions and models. Defines AGENTS.md, GOAL.md, FIRST_PLAN.md, CURRENT_PLAN.md, FUTURE_PLAN.md, STATE.md, DECISIONS.md, MISTAKES.md, and LESSONS_LEARNED.md.",
-      "approxTokens": 1152
+      "description": "9-file disk memory (AGENTS/GOAL/FIRST/CURRENT/FUTURE/STATE/DECISIONS/MISTAKES/LESSONS).",
+      "approxTokens": 1100
     },
     {
       "name": "prompt-self-improvement",
       "category": "meta",
       "path": "meta/prompt-self-improvement.md",
-      "description": "Systematic eval-driven workflow for improving prompts, system instructions, and skill files: baseline eval set → error clustering → targeted single-cause edits → regression check → versioned changelog. Never tweak prompts on intuition alone.",
-      "approxTokens": 626
+      "description": "Eval-driven prompt tuning: baseline set -> error clusters -> single-cause edit -> retest.",
+      "approxTokens": 588
     },
     {
       "name": "session-checkpointing",
       "category": "meta",
       "path": "meta/session-checkpointing.md",
-      "description": "At session end or on request: update STATE.md, DECISIONS.md, MISTAKES.md for session continuity.",
-      "approxTokens": 309
+      "description": "Session-end disk checkpoint updating STATE.md, DECISIONS.md, and MISTAKES.md.",
+      "approxTokens": 304
     }
   ],
   "bundles": [

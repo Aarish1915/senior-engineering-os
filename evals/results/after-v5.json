@@ -1,0 +1,54 @@
+{
+  "version": "5.0.0",
+  "measuredAt": "2026-12-23T09:02:22.928Z",
+  "corpus": {
+    "totalSkills": 77,
+    "descChars": 6737,
+    "descApproxTokens": 1684,
+    "over180Desc": 0,
+    "bodyApproxTokens": 55875,
+    "top12Tokens": 14134,
+    "rulesAgentsBytes": 1792
+  },
+  "hooks": {
+    "sessionStartMs": 566.7,
+    "sessionStartTokens": 331,
+    "preInvocationTurn1Ms": 164.2,
+    "preInvocationTurn1Tokens": 93,
+    "preToolUseEditMs": 157,
+    "preToolUseSubMs": 184.5,
+    "preToolUseSubTokens": 128,
+    "postToolUseReadMs": 170.9,
+    "stopCleanMs": 158.1,
+    "sim30Injections": 24,
+    "sim30Reanchors": 0,
+    "sim30Tokens": 1923,
+    "sim30TotalMs": 5219
+  },
+  "tools": {
+    "repoMapColdMs": 476.3,
+    "repoMapWarmMs": 323.5,
+    "repoMapChars": 605,
+    "scannerMs": 248.3,
+    "fastFind": {
+      "recallTop5Pct": 100,
+      "avgMs": 226.6,
+      "maxTokens": 190
+    },
+    "logPrune": {
+      "inputChars": 16476,
+      "outputChars": 274,
+      "compressionPct": 98.3,
+      "keptFailure": true,
+      "ms": 64.4
+    }
+  },
+  "router": {
+    "totalProbes": 24,
+    "passed": 24,
+    "accuracyPct": 100,
+    "falsePositives": 0,
+    "avgRoutedTokens": 52,
+    "failures": []
+  }
+}

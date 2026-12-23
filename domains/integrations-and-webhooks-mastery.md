@@ -1,6 +1,6 @@
 ---
 name: integrations-and-webhooks-mastery
-description: "Production patterns for third-party APIs, payment gateways (Stripe/Razorpay), webhooks, ERP/CRM syncs, OAuth token lifecycles, HMAC signature verification, anti-replay, and reconciliation jobs."
+description: "Stripe/Razorpay/ERP integrations: OAuth lifecycles, HMAC anti-replay, reconciliation."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

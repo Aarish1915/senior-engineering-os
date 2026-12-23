@@ -1,6 +1,6 @@
 ---
 name: context-engineering
-description: "Optimize agent context quality across sessions: enforce the 5-tier context hierarchy, prevent context rot, use selective line-range loading, pack context cleanly, handle conflicting specs actively, and isolate noisy exploration."
+description: "5-tier context hierarchy, selective line-range loading, conflict resolution, isolation."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

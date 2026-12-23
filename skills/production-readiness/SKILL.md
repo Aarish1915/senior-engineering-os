@@ -1,6 +1,6 @@
 ---
 name: production-readiness
-description: "Is this actually ready for real users? Covers observability, error handling, rate limiting, graceful degradation, documentation, monitoring, and runbooks."
+description: "Production check: observability, errors, rate limits, graceful degradation, runbooks."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

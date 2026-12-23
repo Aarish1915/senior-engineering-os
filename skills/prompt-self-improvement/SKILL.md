@@ -1,6 +1,6 @@
 ---
 name: prompt-self-improvement
-description: "Systematic eval-driven workflow for improving prompts, system instructions, and skill files: baseline eval set → error clustering → targeted single-cause edits → regression check → versioned changelog. Never tweak prompts on intuition alone."
+description: "Eval-driven prompt tuning: baseline set -> error clusters -> single-cause edit -> retest."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

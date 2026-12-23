@@ -1,6 +1,6 @@
 ---
 name: system-design-patterns
-description: "Architectural and distributed systems patterns reference: modular monoliths, event-driven architecture, CQRS, Sagas, Outbox pattern, Circuit Breakers, Bulkheads, Rate Limiting, Consistent Hashing, and Backpressure."
+description: "Modular monoliths, events, CQRS, Sagas, outbox, circuit breakers, bulkheads, backpressure."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

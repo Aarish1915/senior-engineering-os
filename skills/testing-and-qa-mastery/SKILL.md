@@ -1,6 +1,6 @@
 ---
 name: testing-and-qa-mastery
-description: "Deep QA engineering reference: Testcontainers vs mocking, consumer-driven contract testing (Pact), property-based & fuzz testing, Playwright E2E + visual/a11y/slow-3G testing, mutation testing, and flaky test quarantine."
+description: "Testcontainers, Pact contracts, property/fuzz tests, Playwright E2E/a11y, mutation testing."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

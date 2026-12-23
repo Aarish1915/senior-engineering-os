@@ -1,6 +1,6 @@
 ---
 name: monorepo-and-legacy-refactoring
-description: "Safe refactoring in messy monorepos and legacy codebases: Strangler Fig incremental replacement, breaking circular dependencies, characterization tests, timezone/DST/float/encoding traps, and lockfile-safe dependency upgrades."
+description: "Strangler Fig refactors, breaking cycles, characterization tests, DST/float/encoding traps."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

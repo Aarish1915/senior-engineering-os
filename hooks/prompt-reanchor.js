@@ -3,8 +3,7 @@
 
 /**
  * UserPromptSubmit anti-drift & auto-routing hook for Claude Code & Codex.
- * Injects zero-LLM task-matched skills automatically on new intents and re-anchors
- * the full compact Skill Lock every 5 turns.
+ * v5.0: 15-turn re-anchor interval & zero duplicate route re-emission.
  */
 
 const path = require('path');
@@ -18,11 +17,11 @@ const {
   resolveScriptModule,
 } = require('./hook-common');
 
-const TRIGGER_RE = /\b(audit|company|reanchor|verify|ship|migrate|security|refactor|cto|ceo|brownfield)\b/i;
-const REANCHOR_INTERVAL = Number(process.env.SENIOR_REANCHOR_TURNS || 5);
+const TRIGGER_RE = /\b(reanchor|brownfield|full\s+audit|company\s+mode)\b/i;
+const REANCHOR_INTERVAL = Number(process.env.SENIOR_REANCHOR_TURNS || 15);
 
 async function main() {
-  const raw = await readStdinSafe(600);
+  const raw = await readStdinSafe(500);
   let prompt = '';
   let sessionId = '';
   let workspaceDir = process.cwd();
@@ -41,24 +40,26 @@ async function main() {
 
   const chunks = [];
   if (shouldReanchor) {
-    chunks.push(`[ANTI-DRIFT RE-ANCHOR — Turn ${nextTurns}]\n${COMPACT_SKILL_LOCK}`);
+    chunks.push(`[RE-ANCHOR — Turn ${nextTurns}]\n${COMPACT_SKILL_LOCK}`);
   }
 
   let nextRouteKey = state.lastRouteKey || '';
-  try {
-    const router = resolveScriptModule(path.join('scripts', 'skill-router.js'), workspaceDir);
-    if (router && prompt) {
-      const routed = router.classifyAndRoute(prompt, { rootDir: REPO_ROOT });
-      if (!routed.skip && routed.compactDirective) {
-        const key = `${routed.tier}:${routed.skills.join(',')}`;
-        if (key !== state.lastRouteKey || shouldReanchor) {
-          chunks.push(routed.compactDirective);
-          nextRouteKey = key;
+  if (prompt) {
+    try {
+      const router = resolveScriptModule(path.join('scripts', 'skill-router.js'), workspaceDir);
+      if (router) {
+        const routed = router.classifyAndRoute(prompt, { rootDir: REPO_ROOT });
+        if (!routed.skip && routed.compactDirective) {
+          const key = `${routed.tier}:${routed.skills.join(',')}`;
+          if (key !== state.lastRouteKey) {
+            chunks.push(routed.compactDirective);
+            nextRouteKey = key;
+          }
         }
       }
+    } catch {
+      // Fail open on router errors.
     }
-  } catch {
-    // Fail open on router errors.
   }
 
   writeTurnState({ turns: nextTurns, lastAnchoredAt: state.lastAnchoredAt || Date.now(), lastRouteKey: nextRouteKey }, sessionId, workspaceDir);

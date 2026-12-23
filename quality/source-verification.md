@@ -1,6 +1,6 @@
 ---
 name: source-verification
-description: "Ground every implementation in official documentation: detect stack → fetch docs → implement documented patterns → cite sources. No code from memory — only from current docs."
+description: "Detect installed versions -> verify current official docs -> cite -> never code from memory."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

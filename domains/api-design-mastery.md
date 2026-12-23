@@ -1,6 +1,6 @@
 ---
 name: api-design-mastery
-description: "Deep technical reference for REST, GraphQL, gRPC, Webhooks, and real-time SSE/WebSockets: resource modeling, idempotency, cursor pagination, RFC 9457 errors, versioning, rate limiting, OpenAPI contracts, and breaking-change safety."
+description: "REST/GraphQL/gRPC/Webhooks: idempotency, cursor pagination, RFC 9457 errors, versioning."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

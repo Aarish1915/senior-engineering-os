@@ -1,6 +1,6 @@
 ---
 name: ui-ux-laws
-description: "Practical UI/UX engineering reference covering human psychology laws (Fitts, Hick, Jakob, Miller, Doherty, Gestalt), WCAG 2.2 AA accessibility checklists, responsive layout grids, state matrices, and design token discipline."
+description: "Fitts/Hick/Jakob/Miller/Gestalt laws, WCAG 2.2 AA checklist, responsive grids, UI states."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

@@ -84,6 +84,20 @@ const RULES = [
     fileFilter: (rel) => DOCKER_CI_EXT.test(rel),
   },
   {
+    id: 'DOCKER_LATEST_TAG',
+    severity: 'P2',
+    message: 'Unpinned :latest Docker base image hurts reproducibility (pin version or digest)',
+    regex: /^FROM\s+[^\s:@]+:latest\b/i,
+    fileFilter: (rel) => /(?:^|\/)Dockerfile(?:\.[^/]+)?$/i.test(rel),
+  },
+  {
+    id: 'LOCALSTORAGE_TOKEN',
+    severity: 'P0',
+    message: 'Auth/session token stored in localStorage is vulnerable to XSS theft (prefer HttpOnly cookie)',
+    regex: /localStorage\.setItem\s*\(\s*['"`][^'"`]*(?:token|jwt|auth|session|secret|password)[^'"`]*['"`]/i,
+    fileFilter: (rel) => JS_TS_EXT.test(rel),
+  },
+  {
     id: 'UNSAFE_HTML_EVAL',
     severity: 'P0',
     message: 'Unsafe DOM HTML sink or dynamic code execution (verify sanitization)',
@@ -176,10 +190,32 @@ function scanRepo(root = process.cwd(), options = {}) {
   const resolvedRoot = path.resolve(root);
   const findings = [];
   const includeFixtures = Boolean(options.includeFixtures) || /evals[\\/]fixtures/i.test(resolvedRoot);
+  const changedOnly = Boolean(options.changedOnly);
 
-  checkProjectHygiene(resolvedRoot, findings);
+  if (!changedOnly) {
+    checkProjectHygiene(resolvedRoot, findings);
+  }
 
-  const files = listSourceFiles(resolvedRoot).filter((rel) => {
+  let candidateFiles;
+  if (changedOnly) {
+    if (options.gitSnapshot && Array.isArray(options.gitSnapshot.dirtyFiles)) {
+      candidateFiles = options.gitSnapshot.dirtyFiles;
+    } else {
+      try {
+        const { execFileSync } = require('child_process');
+        candidateFiles = execFileSync('git', ['status', '--short'], { cwd: resolvedRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+          .split(/\r?\n/)
+          .filter(Boolean)
+          .map((l) => l.slice(3).trim().replace(/^"(.*)"$/, '$1').replace(/\\/g, '/'));
+      } catch {
+        candidateFiles = [];
+      }
+    }
+  } else {
+    candidateFiles = listSourceFiles(resolvedRoot, options.gitSnapshot || null);
+  }
+
+  const files = candidateFiles.filter((rel) => {
     if (!CODE_EXT.test(rel)) return false;
     if (SKIP_SCAN.test(rel)) return false;
     if (!options.includeTests && SKIP_TEST_FILE.test(rel)) return false;
@@ -222,7 +258,8 @@ module.exports = { scanRepo, scanText, formatScanReport };
 if (require.main === module) {
   const args = process.argv.slice(2);
   const asJson = args.includes('--json');
+  const changedOnly = args.includes('--changed');
   const target = args.find((a) => !a.startsWith('--')) || process.cwd();
-  const res = scanRepo(target);
+  const res = scanRepo(target, { changedOnly });
   process.stdout.write((asJson ? JSON.stringify(res, null, 2) : formatScanReport(res)) + '\n');
 }

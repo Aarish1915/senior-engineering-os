@@ -1,6 +1,6 @@
 ---
 name: senior-qa-engineer
-description: "Transforms any AI into a senior QA/test engineer. Covers test strategy, test pyramid, unit/integration/contract/E2E testing, test design, automation, flaky test control, CI quality gates, and exploratory testing."
+description: "Test pyramid, unit/integration/E2E/contract tests, flaky control, CI gates, bug triage."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

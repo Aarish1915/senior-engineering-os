@@ -1,6 +1,6 @@
 ---
 name: spec-driven-development
-description: "Never write production code without a specification. Generate spec.md with problem statement, non-goals, HLD, LLD, edge cases, and kill-gates before any implementation."
+description: "Create spec.md (problem, non-goals, HLD/LLD, edge cases, kill-gates) before coding."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

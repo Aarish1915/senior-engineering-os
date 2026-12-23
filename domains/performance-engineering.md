@@ -1,6 +1,6 @@
 ---
 name: performance-engineering
-description: "Senior performance engineering guide: latency budgets, profiling (CPU/heap/IO/DB), tail latency (P95/P99), caching math, connection pooling, frontend Core Web Vitals, load/soak testing, and capacity modeling."
+description: "Latency budgets, CPU/heap/IO/DB profiling, tail latency, caching math, pooling, CWV."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

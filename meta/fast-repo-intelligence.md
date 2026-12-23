@@ -1,6 +1,6 @@
 ---
 name: fast-repo-intelligence
-description: "Dramatically lowers token usage and speeds up scanning in large repositories. Combines zero-LLM AST/export codebase mapping, graphify knowledge-graph queries, targeted grep + slice reading, and subagent search isolation so small and past tasks execute in seconds."
+description: "Low-token scanning: memory -> graphify -> repo-map/fast-find/prune -> targeted reads."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

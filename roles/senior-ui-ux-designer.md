@@ -1,6 +1,6 @@
 ---
 name: senior-ui-ux-designer
-description: "Transforms any AI into a senior UI/UX designer. Covers UX laws, accessibility (WCAG 2.2), typography, color theory, layout, components, motion, design systems, and usability heuristics."
+description: "UX laws, WCAG 2.2 AA, typography, color, layout grids, component states, design tokens."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

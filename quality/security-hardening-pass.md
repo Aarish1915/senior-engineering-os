@@ -1,6 +1,6 @@
 ---
 name: security-hardening-pass
-description: "Security checklist to run before shipping: input validation, auth, secrets scan, headers, dependency audit, OWASP Top 10 review."
+description: "Pre-ship security checklist: validation, auth/BOLA, secrets, headers, dep audit, OWASP."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

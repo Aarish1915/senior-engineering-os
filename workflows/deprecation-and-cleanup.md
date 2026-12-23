@@ -1,6 +1,6 @@
 ---
 name: deprecation-and-cleanup
-description: "Safe sunsetting and deletion of legacy endpoints, features, config flags, and dead code: traffic telemetry, Sunset headers, grep-verified zero callers, parallel dark-read verification, and reversible cleanup."
+description: "Safe sunsetting: telemetry, Sunset headers, zero-caller grep, dark reads, cleanup."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

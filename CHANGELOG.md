@@ -2,6 +2,14 @@
 
 All notable changes to **Senior Engineering OS (`senior-engineering-os`)** are documented in this file following [Semantic Versioning](https://semver.org/).
 
+## [5.0.0] - 2026-12-23
+### Changed & Added
+- **Progressive-Disclosure Tier-2/Tier-3 Compression**: Compressed all 77 frontmatter descriptions (`4,250 → 1,684` tokens, **−60.4%**, `0 > 180` chars) and split the top-12 heaviest skills (`30,902 → 14,134` tokens, **−54.3%**) cleanly into lean checklists + verbatim `references/<name>.md` synced via `scripts/build-adapters.js`. Total corpus: `83,961 → 55,875` tokens (**−33.5%**) with zero knowledge lost.
+- **Precision Auto-Router v2 (`scripts/skill-router.js`)**: Strips slash commands, adds `CONCEPTUAL_QA`, `ANALYTICS`, and `META_RESEARCH` negative-intent gates + `performance` domain; lifted 24-probe benchmark from **18/24 (75%, FP=4, 92 tok)** to **24/24 (100%, FP=0, 52 tok)**.
+- **Prefix-Cache-Safe Fast Hooks + Syntax Gate (`hooks/`)**: Raised default `SENIOR_REANCHOR_TURNS` from `5 → 15`, eliminated duplicate `lastRouteKey` re-emission, ignored out-of-workspace & brain scratch paths in `PostToolUse`/`Stop`, added zero-token JSON/JS syntax checking in `PostToolUse`, and shared one `gitSnapshot` across `SessionStart` (`446 → 331` tokens, 30-turn sim `4,718 → 1,923` tokens, **−59.2%**; `PreSub` `250 → 128` tokens).
+- **Zero-LLM Context Tools**: Added `scripts/fast-find.js` (`recall@5 = 100%`, `<=190 tok`), `scripts/log-prune.js` (**98.3% compression** + secret/PII redaction), `repo-map.js v3` (direct `.git/HEAD` + import-hub ranking), `repo-audit-scanner.js --changed` (+ `LOCALSTORAGE_TOKEN`, `DOCKER_LATEST_TAG`), `doctor --tokens`, and `scripts/bench.js` (`evals/results/{baseline-v4,after-v5}.json`).
+- **Polyglot Eval Fixtures & Visual Fix**: Added `evals/fixtures/polyglot-api/` (`app.py`, `server.go`, `page.tsx`, `Dockerfile`; `JS 7/7 + Polyglot 9/9` traps caught) and fixed `docs/assets/demo.svg` right-edge clipping + corner pixels.
+
 ## [4.0.0] - 2026-11-29
 ### Added
 - **Zero-LLM 5-Tier Auto-Router (`scripts/skill-router.js` / `senior-skills route`)**: Automatically routes prompts across `TRIVIAL`, `SIMPLE`, `TARGETED`, `FULL_STACK`, `COMPANY`, `INCIDENT`, and `BROWNFIELD_AUDIT` without requiring manual *"use skill"* reminders, and injects matched role skills into every spawned subagent (`invoke_subagent` / `SubagentStart`).

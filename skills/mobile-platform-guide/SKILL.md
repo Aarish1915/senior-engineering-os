@@ -1,6 +1,6 @@
 ---
 name: mobile-platform-guide
-description: "Production mobile engineering reference covering iOS (Swift/SwiftUI), Android (Kotlin/Compose), React Native, Flutter, offline-first sync, battery/memory discipline, mobile security, push/deep links, and store release gates."
+description: "SwiftUI/Compose/RN/Flutter offline sync, battery/memory, mobile security, store gates."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

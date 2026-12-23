@@ -1,6 +1,6 @@
 ---
 name: mlops-and-llmops-infra
-description: "Production MLOps & LLMOps infrastructure: model serving, latency/cost routing, token circuit breakers, semantic cache isolation, RAG index freshness pipelines, shadow deployments, and drift monitoring."
+description: "Model serving, latency/cost routing, token circuit breakers, cache isolation, drift alerts."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

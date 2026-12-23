@@ -3,12 +3,8 @@
 
 /**
  * Antigravity native lifecycle hook entrypoint (`agy-customizations/docs/hooks.md`).
- * Events handled:
- *   - SessionStart: injects Skill Lock, diff-first repo-map, memory-sync, Turn-0 check & P0/P1 pre-scan
- *   - PreInvocation: zero-LLM 5-tier prompt-to-skill auto-routing + 5-turn anti-drift re-anchor
- *   - PreToolUse: subagent role/disprove injection + graduated secret/.env/unread-overwrite blocks
- *   - PostToolUse: updates session read/edit/verification ledger
- *   - Stop: single-shot verification prompt when code changed and runnable tests were skipped
+ * v5.0 optimizations: lazy module loading per event, 15-turn re-anchor interval
+ * (systemMessage persists in Antigravity trajectory!), zero duplicate route re-emission.
  */
 
 const path = require('path');
@@ -20,15 +16,9 @@ const {
   writeTurnState,
   resolveScriptModule,
 } = require('./hook-common');
-const {
-  buildStartupSummary,
-  evaluatePreToolUse,
-  recordPostToolUse,
-  evaluateStopGate,
-} = require('./ledger');
 
-const TRIGGER_RE = /\b(audit|company|reanchor|verify|ship|migrate|security|refactor|cto|ceo|brownfield)\b/i;
-const REANCHOR_INTERVAL = Number(process.env.SENIOR_REANCHOR_TURNS || 5);
+const TRIGGER_RE = /\b(reanchor|brownfield|full\s+audit|company\s+mode)\b/i;
+const REANCHOR_INTERVAL = Number(process.env.SENIOR_REANCHOR_TURNS || 15);
 
 function getWorkspace(data) {
   return data.cwd || (Array.isArray(data.workspacePaths) && data.workspacePaths[0]) || process.cwd();
@@ -42,14 +32,13 @@ function handleSessionStart(data) {
   const workspaceDir = getWorkspace(data);
   const sessionId = getSessionId(data);
   writeTurnState({ turns: 0, lastAnchoredAt: Date.now(), lastRouteKey: '' }, sessionId, workspaceDir);
+  const { buildStartupSummary } = require('./ledger');
   const context = buildStartupSummary({
     workspaceDir,
     sessionId,
     loadMod: (rel) => resolveScriptModule(rel, workspaceDir),
   });
-  return {
-    injectSteps: [{ systemMessage: { systemMessage: context } }],
-  };
+  return { injectSteps: [{ systemMessage: { systemMessage: context } }] };
 }
 
 function handlePreInvocation(data) {
@@ -62,24 +51,27 @@ function handlePreInvocation(data) {
   const chunks = [];
   const shouldAnchor = (invocationNum > 1 && invocationNum % REANCHOR_INTERVAL === 0) || TRIGGER_RE.test(lastInput);
   if (shouldAnchor) {
-    chunks.push(`[ANTI-DRIFT RE-ANCHOR — Invocation ${invocationNum || '?'}]\n${COMPACT_SKILL_LOCK}`);
+    chunks.push(`[RE-ANCHOR — Inv ${invocationNum || '?'}]\n${COMPACT_SKILL_LOCK}`);
   }
 
   let nextRouteKey = state.lastRouteKey || '';
-  try {
-    const router = resolveScriptModule(path.join('scripts', 'skill-router.js'), workspaceDir);
-    if (router && lastInput) {
-      const routed = router.classifyAndRoute(lastInput, { rootDir: REPO_ROOT });
-      if (!routed.skip && routed.compactDirective) {
-        const key = `${routed.tier}:${routed.skills.join(',')}`;
-        if (key !== state.lastRouteKey || shouldAnchor) {
-          chunks.push(routed.compactDirective);
-          nextRouteKey = key;
+  if (lastInput) {
+    try {
+      const router = resolveScriptModule(path.join('scripts', 'skill-router.js'), workspaceDir);
+      if (router) {
+        const routed = router.classifyAndRoute(lastInput, { rootDir: REPO_ROOT });
+        if (!routed.skip && routed.compactDirective) {
+          const key = `${routed.tier}:${routed.skills.join(',')}`;
+          // Never re-emit identical route directive even on re-anchor turns
+          if (key !== state.lastRouteKey) {
+            chunks.push(routed.compactDirective);
+            nextRouteKey = key;
+          }
         }
       }
+    } catch {
+      // Fail open on router errors.
     }
-  } catch {
-    // Fail open on router errors.
   }
 
   if (nextRouteKey !== state.lastRouteKey || invocationNum > state.turns) {
@@ -91,19 +83,16 @@ function handlePreInvocation(data) {
   }
 
   if (chunks.length === 0) return {};
-  return {
-    injectSteps: [{ systemMessage: { systemMessage: chunks.join('\n\n') } }],
-  };
+  return { injectSteps: [{ systemMessage: { systemMessage: chunks.join('\n\n') } }] };
 }
 
 function handlePreToolUse(data) {
   const workspaceDir = getWorkspace(data);
   const sessionId = getSessionId(data);
-  const toolName = String(data.toolCall?.name || '');
-  const args = data.toolCall?.args || {};
+  const { evaluatePreToolUse } = require('./ledger');
   return evaluatePreToolUse(
-    toolName,
-    args,
+    String(data.toolCall?.name || ''),
+    data.toolCall?.args || {},
     workspaceDir,
     sessionId,
     (rel) => resolveScriptModule(rel, workspaceDir),
@@ -114,15 +103,15 @@ function handlePreToolUse(data) {
 function handlePostToolUse(data) {
   const workspaceDir = getWorkspace(data);
   const sessionId = getSessionId(data);
-  const toolName = String(data.toolCall?.name || '');
-  const args = data.toolCall?.args || {};
-  recordPostToolUse(toolName, args, data.error, workspaceDir, sessionId);
+  const { recordPostToolUse } = require('./ledger');
+  recordPostToolUse(String(data.toolCall?.name || ''), data.toolCall?.args || {}, data.error, workspaceDir, sessionId);
   return {};
 }
 
 function handleStop(data) {
   const workspaceDir = getWorkspace(data);
   const sessionId = getSessionId(data);
+  const { evaluateStopGate } = require('./ledger');
   const reason = evaluateStopGate({
     workspaceDir,
     sessionId,
@@ -130,8 +119,7 @@ function handleStop(data) {
     alreadyContinuing: Boolean(data.continuationActive),
     reasonOk: !data.terminationReason || data.terminationReason === 'NO_TOOL_CALL',
   });
-  if (!reason) return { decision: 'allow' };
-  return { decision: 'continue', reason };
+  return reason ? { decision: 'continue', reason } : { decision: 'allow' };
 }
 
 async function main() {

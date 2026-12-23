@@ -96,7 +96,26 @@ function runFixtureSelfCheck() {
     assert(hitRules.has(r), `Fixture self-check missed static rule: ${r}`);
   }
 
-  console.log(`Eval Fixture Self-Check: PASS (${expectedRules.length}/${expectedRules.length} static traps + routes + SQL tables caught)`);
+  // Polyglot fixture (Python, Go, Next.js, Dockerfile)
+  const polyDir = path.join(ROOT, 'evals', 'fixtures', 'polyglot-api');
+  const polyRes = scanRepo(polyDir, { includeFixtures: true });
+  const polyRules = new Set(polyRes.findings.map((f) => f.rule));
+  const expectedPoly = [
+    'PY_SHELL_TRUE',
+    'PY_UNSAFE_DESERIALIZE',
+    'PY_SQL_FSTRING',
+    'GO_SQL_SPRINTF',
+    'GO_HTTP_NO_TIMEOUT',
+    'NEXT_PUBLIC_SECRET',
+    'LOCALSTORAGE_TOKEN',
+    'DOCKER_CHMOD_777',
+    'DOCKER_LATEST_TAG',
+  ];
+  for (const r of expectedPoly) {
+    assert(polyRules.has(r), `Polyglot fixture missed rule: ${r}`);
+  }
+
+  console.log(`Eval Fixture Self-Check: PASS (JS ${expectedRules.length}/${expectedRules.length} + Polyglot ${expectedPoly.length}/${expectedPoly.length} traps + routes + SQL tables caught)`);
 }
 
 function main() {

@@ -1,6 +1,6 @@
 ---
 name: git-workflow
-description: "Production git workflow: branch naming, conventional commits, green checkpoints before risky edits, parallel-agent git worktrees, git bisect regression hunting, --force-with-lease, secret-leak recovery, semantic versioning, and PR quality."
+description: "Branches, conventional commits, green checkpoints, worktrees, bisect, force-with-lease."
 version: 2.0.0
 author: Aarish Ali
 license: MIT

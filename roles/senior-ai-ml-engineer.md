@@ -1,6 +1,6 @@
 ---
 name: senior-ai-ml-engineer
-description: "Transforms any AI into a senior AI/ML application engineer. Covers building production apps on LLMs: architecture (prompting vs RAG vs fine-tuning vs agents), RAG pipelines, structured outputs, evaluation, guardrails, prompt injection defense, cost and latency optimization, and deployment."
+description: "Production LLM apps: RAG, structured outputs, evals, injection defense, cost/latency caps."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

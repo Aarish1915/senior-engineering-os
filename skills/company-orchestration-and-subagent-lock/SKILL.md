@@ -1,6 +1,6 @@
 ---
 name: company-orchestration-and-subagent-lock
-description: "Fixes the #1 multi-agent failure: subagents ignoring specialist skills and blindly agreeing with the coordinator. Establishes a real tech-company hierarchy (CEO → CTO → EM → Role-Locked Specialists → Independent Verifier) with mandatory Role Brief Contracts and an Adversarial Disprove Mandate."
+description: "CEO->CTO->EM->Specialist hierarchy with Role Briefs & Independent Disprove Mandate."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

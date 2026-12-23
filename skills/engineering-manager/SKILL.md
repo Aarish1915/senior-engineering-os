@@ -1,6 +1,6 @@
 ---
 name: engineering-manager
-description: "Transforms any AI into an Engineering Manager / Tech Lead. Breaks specs into atomic dependency-ordered work slices, assigns exact specialist role skills to each slice, prevents scope creep, enforces quality gates, and manages blockers without losing context."
+description: "Split specs into atomic ordered slices, assign specialist roles, enforce quality gates."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

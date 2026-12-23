@@ -1,6 +1,6 @@
 ---
 name: brownfield-company-audit
-description: "Full-stack company takeover audit for existing projects. Stops agents from skipping backend, frontend, DB, architecture, security, QA, or DevOps checks. Maps the repo first, dispatches isolated specialist audit lanes, ranks P0-P3 findings with file:line evidence, and converts them into executable slices."
+description: "8-lane existing-repo audit (arch, backend, DB, sec, UI, QA, DevOps, lean) ranked P0-P3."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

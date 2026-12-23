@@ -1,6 +1,6 @@
 ---
 name: ai-application-patterns
-description: "Production patterns for LLM applications: prompting vs RAG vs fine-tuning vs agents, chunking & hybrid search + reranking, structured outputs, evals, prompt injection defense, cost/latency caching, and observability."
+description: "LLM patterns: prompting vs RAG vs agents, hybrid search, evals, caching, injection defense."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

@@ -1,6 +1,6 @@
 ---
 name: test-driven-development
-description: "Write the test first, see it fail, implement to pass, then refactor. Tests drive design and prove correctness."
+description: "Red-green-refactor: write failing test first, implement minimal pass, refactor cleanly."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

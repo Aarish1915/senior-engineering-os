@@ -1,6 +1,6 @@
 ---
 name: idea-to-spec
-description: "Transform a vague idea into a sharp, battle-tested specification through one-question-at-a-time interviewing, divergent option generation, stress-testing, ruthless scope cutting, and GOAL.md / spec.md documentation."
+description: "Turn vague ideas into sharp specs: 1-question interview, stress-test, cut scope, GOAL.md."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

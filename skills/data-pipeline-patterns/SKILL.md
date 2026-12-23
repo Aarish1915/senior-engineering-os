@@ -1,6 +1,6 @@
 ---
 name: data-pipeline-patterns
-description: "Reference for modern data pipelines: batch/streaming patterns, Change Data Capture (CDC), schema evolution & registries, Write-Audit-Publish, Dead Letter Queues, late-arriving data watermarks, idempotent backfills, and metrics governance."
+description: "Batch/streaming, CDC, schema registries, WAP, DLQs, watermarks, idempotent backfills."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

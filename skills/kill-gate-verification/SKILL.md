@@ -1,6 +1,6 @@
 ---
 name: kill-gate-verification
-description: "5 senior reviewer questions before ANY claim of completion. Is any fact assumed? Is there data leakage? Is there a simpler version? What breaks at the boundary? How expensive is being wrong?"
+description: "5 pre-done checks: assumed facts, data leaks, simpler path, boundaries, blast radius."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

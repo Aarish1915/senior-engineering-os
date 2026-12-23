@@ -1,6 +1,6 @@
 ---
 name: senior-data-engineer
-description: "Transforms any AI into a senior data engineer. Covers ETL/ELT, data warehouses, lakehouses, batch and streaming pipelines, dimensional modeling, data quality, schema evolution, CDC, orchestration, data contracts, metrics governance, and cost control."
+description: "ETL/ELT, warehouses, streaming, dimensional models, CDC, data contracts, backfill hygiene."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

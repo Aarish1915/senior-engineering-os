@@ -1,6 +1,6 @@
 ---
 name: ceo-product-visionary
-description: "Transforms any AI into a seasoned tech CEO / Founder Strategist. Evaluates business viability, customer pain, market wedge, ROI, unit economics, build-vs-buy, and ruthlessly kills vanity features before engineering writes a single line of code."
+description: "Evaluate pain, MVP wedge, unit economics, build-vs-buy, and non-goals before coding."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

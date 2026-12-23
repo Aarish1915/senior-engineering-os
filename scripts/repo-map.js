@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * Fast zero-LLM repository mapper & memory status scanner (v2).
- * Auto-detects stack + verify command, prioritizes git-dirty directories,
- * caches clean/matching git state in os.tmpdir(), and fits inside a char budget.
+ * Zero-LLM repository mapper & memory status scanner (v3).
+ * - Direct .git/HEAD read (zero extra git subprocess on warm cache checks)
+ * - Accepts shared gitSnapshot from SessionStart to eliminate redundant git spawns
+ * - Lightweight Aider-style import-hub ranking + dirty-dir priority inside char budget
  */
 
 'use strict';
@@ -13,7 +14,7 @@ const os = require('os');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 
-const CACHE_VERSION = 2;
+const CACHE_VERSION = 3;
 const DEFAULT_BUDGET = Number(process.env.SENIOR_MAP_CHARS || 2400);
 const MAX_FILES = 4000;
 const SRC_EXT = /\.(py|js|jsx|mjs|cjs|ts|tsx|go|rs|rb|java|kt|php|swift|cs|sql|prisma)$/;
@@ -21,6 +22,7 @@ const SKIP_DIR = /(^|\/)(node_modules|\.git|dist|build|out|vendor|venv|\.venv|__
 const SKIP_FILE = /(^|\/)(test_[^/]*|[^/]*(_test|\.test|\.spec|\.gen|\.min|\.d)\.[a-z]+)$/;
 const PRIORITY_DIR = /(route|controller|api|schema|model|util|helper|lib|common|shared|service|component|hook|core|middleware)/i;
 const IDENTIFIER_NAME = /^(?:type\s+)?(?:[\w$]+\s+as\s+)?([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)$/;
+const IMPORT_REF_RE = /(?:require\(\s*['"`]\.[^'"`]*?([A-Za-z0-9_-]+)(?:\.[a-z]+)?['"`]\s*\)|from\s+['"`]\.[^'"`]*?([A-Za-z0-9_-]+)(?:\.[a-z]+)?['"`])/g;
 
 const PATTERNS = {
   py: [/^(?:async\s+)?def\s+([A-Za-z]\w*)/gm, /^class\s+([A-Za-z]\w*)/gm],
@@ -72,14 +74,33 @@ function shortHash(value) {
   return crypto.createHash('sha256').update(String(value)).digest('hex').slice(0, 12);
 }
 
-function getGitState(root) {
+function readGitHeadDirect(root) {
   try {
-    const head = execFileSync('git', ['rev-parse', 'HEAD'], {
-      cwd: root,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-      timeout: 2000,
-    }).trim();
+    const headPath = path.join(root, '.git', 'HEAD');
+    if (!fs.existsSync(headPath)) return null;
+    const content = fs.readFileSync(headPath, 'utf8').trim();
+    if (content.startsWith('ref:')) {
+      const refRel = content.slice(4).trim();
+      const refFile = path.join(root, '.git', refRel);
+      if (fs.existsSync(refFile)) return fs.readFileSync(refFile, 'utf8').trim();
+      const packed = path.join(root, '.git', 'packed-refs');
+      if (fs.existsSync(packed)) {
+        for (const line of fs.readFileSync(packed, 'utf8').split(/\r?\n/)) {
+          if (line.endsWith(` ${refRel}`)) return line.split(/\s+/)[0];
+        }
+      }
+      return null;
+    }
+    return /^[0-9a-f]{40}$/i.test(content) ? content : null;
+  } catch {
+    return null;
+  }
+}
+
+function getGitState(root) {
+  const head = readGitHeadDirect(root);
+  if (!head) return { isGit: false, head: '', statusHash: '', dirtyDirs: new Set(), dirtyFiles: [] };
+  try {
     const statusRaw = execFileSync('git', ['status', '--short'], {
       cwd: root,
       encoding: 'utf8',
@@ -91,13 +112,7 @@ function getGitState(root) {
       .filter(Boolean)
       .map((line) => line.slice(3).trim().replace(/^"(.*)"$/, '$1').replace(/\\/g, '/'));
     const dirtyDirs = new Set(dirtyFiles.map((f) => (path.dirname(f) === '.' ? '.' : path.dirname(f))));
-    return {
-      isGit: true,
-      head,
-      statusHash: shortHash(statusRaw),
-      dirtyDirs,
-      dirtyFiles,
-    };
+    return { isGit: true, head, statusHash: shortHash(statusRaw), dirtyDirs, dirtyFiles };
   } catch {
     return { isGit: false, head: '', statusHash: '', dirtyDirs: new Set(), dirtyFiles: [] };
   }
@@ -125,9 +140,7 @@ function detectStackAndVerify(root) {
     }
   }
 
-  if (!verifyCmd && fs.existsSync(path.join(root, 'scripts', 'verify.mjs'))) {
-    verifyCmd = 'node scripts/verify.mjs';
-  }
+  if (!verifyCmd && fs.existsSync(path.join(root, 'scripts', 'verify.mjs'))) verifyCmd = 'node scripts/verify.mjs';
   if (fs.existsSync(path.join(root, 'pyproject.toml')) || fs.existsSync(path.join(root, 'requirements.txt'))) {
     tags.push('Python');
     if (!verifyCmd) verifyCmd = 'pytest';
@@ -141,13 +154,13 @@ function detectStackAndVerify(root) {
     if (!verifyCmd) verifyCmd = 'cargo test';
   }
 
-  return {
-    stack: tags.length ? [...new Set(tags)].join('/') : 'Unknown',
-    verifyCmd,
-  };
+  return { stack: tags.length ? [...new Set(tags)].join('/') : 'Unknown', verifyCmd };
 }
 
-function listSourceFiles(root) {
+function listSourceFiles(root, gitSnapshot = null) {
+  if (gitSnapshot && Array.isArray(gitSnapshot.trackedFiles) && gitSnapshot.trackedFiles.length > 0) {
+    return gitSnapshot.trackedFiles.slice(0, MAX_FILES * 4);
+  }
   try {
     const tracked = execFileSync('git', ['ls-files'], {
       cwd: root,
@@ -161,7 +174,7 @@ function listSourceFiles(root) {
       .slice(0, MAX_FILES * 4);
     if (tracked.length > 0) return tracked;
   } catch {
-    // Not a git repository or git unavailable; fall back to bounded filesystem walk.
+    // Fall back to bounded filesystem walk.
   }
 
   const out = [];
@@ -225,10 +238,9 @@ function detectMemoryAndGraph(root) {
     .filter((f) => fs.existsSync(path.join(root, f)));
   const { stack, verifyCmd } = detectStackAndVerify(root);
 
-  const lines = [];
-  lines.push(`Stack: ${stack}${verifyCmd ? ` | Verify: ${verifyCmd}` : ''}`);
+  const lines = [`Stack: ${stack}${verifyCmd ? ` | Verify: ${verifyCmd}` : ''}`];
   if (manifests.length) lines.push(`Manifests: ${manifests.join(', ')}`);
-  if (hasGraphify) lines.push('Graphify: graphify-out/graph.json present (query graph before full reads)');
+  if (hasGraphify) lines.push('Graphify: graphify-out/graph.json present');
   if (presentMemory.length) lines.push(`Memory: ${presentMemory.join(', ')}`);
   return lines;
 }
@@ -239,7 +251,9 @@ function getCacheFilePath(resolvedRoot) {
 
 function buildRepoMap(root = process.cwd(), budget = DEFAULT_BUDGET, options = {}) {
   const resolvedRoot = path.resolve(root);
-  const gitState = getGitState(resolvedRoot);
+  const gitState = options.gitSnapshot && typeof options.gitSnapshot === 'object'
+    ? options.gitSnapshot
+    : getGitState(resolvedRoot);
   const useCache = gitState.isGit && !options.noCache && process.env.SENIOR_MAP_NO_CACHE !== '1';
   const cacheKey = `${CACHE_VERSION}|${gitState.head}|${gitState.statusHash}|${budget}`;
   const cacheFile = getCacheFilePath(resolvedRoot);
@@ -256,25 +270,17 @@ function buildRepoMap(root = process.cwd(), budget = DEFAULT_BUDGET, options = {
   }
 
   const metaLines = detectMemoryAndGraph(resolvedRoot);
-  const rawFiles = listSourceFiles(resolvedRoot);
-  const combinedFiles = [...new Set([...rawFiles, ...gitState.dirtyFiles])];
+  const rawFiles = listSourceFiles(resolvedRoot, gitState);
+  const combinedFiles = [...new Set([...rawFiles, ...(gitState.dirtyFiles || [])])];
 
-  const isDirtyDir = (filePath) => {
-    const dir = path.dirname(filePath) === '.' ? '.' : path.dirname(filePath);
-    return gitState.dirtyDirs.has(dir);
-  };
-
-  const files = combinedFiles
+  const candidates = combinedFiles
     .filter((f) => SRC_EXT.test(f) && !SKIP_DIR.test(f) && !SKIP_FILE.test(f))
-    .slice(0, MAX_FILES)
-    .sort((a, b) =>
-      (isDirtyDir(b) - isDirtyDir(a)) ||
-      (PRIORITY_DIR.test(b) - PRIORITY_DIR.test(a)) ||
-      a.localeCompare(b)
-    );
+    .slice(0, MAX_FILES);
 
-  const dirSymbols = new Map();
-  for (const rel of files) {
+  // Read snippets once to extract both symbols & import-centrality counts
+  const fileData = [];
+  const importCounts = new Map();
+  for (const rel of candidates) {
     let text;
     try {
       const abs = path.join(resolvedRoot, rel);
@@ -284,7 +290,28 @@ function buildRepoMap(root = process.cwd(), budget = DEFAULT_BUDGET, options = {
       continue;
     }
     const syms = extractSymbols(rel, text);
-    if (!syms.length) continue;
+    for (const m of text.matchAll(IMPORT_REF_RE)) {
+      const refName = m[1] || m[2];
+      if (refName) importCounts.set(refName, (importCounts.get(refName) || 0) + 1);
+    }
+    if (syms.length) fileData.push({ rel, syms });
+  }
+
+  const isDirtyDir = (filePath) => {
+    const dir = path.dirname(filePath) === '.' ? '.' : path.dirname(filePath);
+    return gitState.dirtyDirs && gitState.dirtyDirs.has(dir);
+  };
+  const hubScore = (rel) => importCounts.get(path.basename(rel, path.extname(rel))) || 0;
+
+  fileData.sort((a, b) =>
+    (isDirtyDir(b.rel) - isDirtyDir(a.rel)) ||
+    (hubScore(b.rel) - hubScore(a.rel)) ||
+    (PRIORITY_DIR.test(b.rel) - PRIORITY_DIR.test(a.rel)) ||
+    a.rel.localeCompare(b.rel)
+  );
+
+  const dirSymbols = new Map();
+  for (const { rel, syms } of fileData) {
     const dir = path.dirname(rel) === '.' ? '.' : path.dirname(rel);
     if (!dirSymbols.has(dir)) dirSymbols.set(dir, []);
     dirSymbols.get(dir).push(syms);
@@ -298,7 +325,7 @@ function buildRepoMap(root = process.cwd(), budget = DEFAULT_BUDGET, options = {
     const capPerFile = perFile.length > 8 ? 2 : 5;
     const names = [...new Set(perFile.flatMap((list) => list.slice(0, capPerFile)))];
     const suffix = names.length > 25 ? ', ...' : '';
-    const dirtyTag = gitState.dirtyDirs.has(dir) ? ' [modified]' : '';
+    const dirtyTag = gitState.dirtyDirs && gitState.dirtyDirs.has(dir) ? ' [modified]' : '';
     const line = `${dir}/${dirtyTag}: ${names.slice(0, 25).join(', ')}${suffix}`;
     if (used + line.length > budget) {
       omittedDirs++;
@@ -309,11 +336,11 @@ function buildRepoMap(root = process.cwd(), budget = DEFAULT_BUDGET, options = {
   }
 
   let output;
-  if (lines.length <= 1 && !files.length) {
-    output = 'Repo map: no indexed source symbols or manifests found in target directory.';
+  if (lines.length <= 1 && !fileData.length) {
+    output = 'Repo map: no indexed source symbols or manifests found.';
   } else {
-    const header = 'Codebase map (reuse existing exports/routes/tables before writing new code; read target lines only when needed):';
-    const footer = omittedDirs ? `\n(${omittedDirs} additional folders omitted to stay within token budget)` : '';
+    const header = 'Codebase map (reuse exports/routes/tables; read target lines only):';
+    const footer = omittedDirs ? `\n(${omittedDirs} folders omitted for token budget)` : '';
     output = `${header}\n${lines.join('\n')}${footer}`;
   }
 

@@ -1,6 +1,6 @@
 ---
 name: senior-research-engineer
-description: "Transforms any AI into a senior research engineer. Covers systematic research, source evaluation, hypothesis-driven experimentation, reproducibility, and bridging research to production."
+description: "Primary-source research, source ranking, experiment design, citations, explicit gaps."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

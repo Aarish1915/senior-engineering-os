@@ -1,6 +1,6 @@
 ---
 name: ci-cd-pipeline
-description: "Production CI/CD pipeline design: fast fail-early PR gates (lint, types, unit/integration tests), dependency & secret scanning, OIDC keyless cloud auth, artifact immutability, concurrency cancellation, and release tagging."
+description: "Fast fail-early PR gates, secret/dep scans, OIDC cloud auth, immutable artifacts, releases."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

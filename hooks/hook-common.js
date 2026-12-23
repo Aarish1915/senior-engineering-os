@@ -2,6 +2,7 @@
 
 /**
  * Shared helpers for anti-drift lifecycle hooks across Antigravity, Claude Code, Codex, and compatible runners.
+ * Keep COMPACT_SKILL_LOCK ultra-concise & static-first for Gemini/Claude prompt caching.
  */
 
 const fs = require('fs');
@@ -13,18 +14,16 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 
 const COMPACT_SKILL_LOCK = [
   'SENIOR ENGINEERING SKILL LOCK (ALWAYS ACTIVE):',
-  '1. EPISTEMIC HONESTY: Use only VERIFIED (ran/read), BELIEVED (unverified), or UNKNOWN. Never invent APIs, paths, or passing tests. Without command output, state NOT VERIFIED.',
-  '2. TURN-0 & ANTI-DRIFT: Read AGENTS.md, GOAL.md, STATE.md, CURRENT_PLAN.md, DECISIONS.md, and LESSONS_LEARNED.md when present. Re-read any file before editing; never destroy working invariants or callers.',
-  '3. REUSE FIRST: Check scripts/repo-map.js or graphify-out/ before writing new code. Keep diffs minimal without ever cutting validation, security (parameterized SQL, ownership/BOLA checks, env secrets), tests, or error handling.',
-  '4. COMPANY DISCIPLINE: Match task domain to its specialist role (roles/senior-*.md). Stop after 2 failed verification attempts on the same issue, log in MISTAKES.md, and report.',
+  '1. HONESTY: Tag claims VERIFIED (ran/read), BELIEVED, or UNKNOWN. Never invent APIs/paths/tests; without command output, mark NOT VERIFIED.',
+  '2. TURN-0: Read AGENTS.md/GOAL.md/STATE.md/CURRENT_PLAN.md/DECISIONS.md when present; check manifests & callers; stop after 2 failed fixes.',
+  '3. LEAN & SAFE: Reuse repo helpers/stdlib first. Keep validation, parameterized SQL, BOLA checks, env secrets, error handling & tests intact.',
 ].join('\n');
 
 const SUBAGENT_LOCK = [
-  'SUBAGENT SPECIALIST LOCK (MANDATORY):',
-  '1. You are bound by core/anti-hallucination.md, core/evidence-based-reasoning.md, and rules/non-negotiables.md.',
-  '2. Apply your assigned specialist role skill strictly (architecture, backend, DB, frontend, security, QA, DevOps).',
-  '3. INDEPENDENT DISPROVE MANDATE: Do NOT blindly echo or approve the coordinator if repo files, tests, security, or official docs contradict their assumption — cite exact file:line proof and report CONTRADICTS_COORDINATOR.',
-  '4. Stay strictly inside your assigned file scope and end with exact commands run and raw verification status.',
+  'SUBAGENT LOCK:',
+  '1. Enforce VERIFIED/BELIEVED/UNKNOWN honesty and assigned specialist skill strictly.',
+  '2. INDEPENDENT DISPROVE: Report CONTRADICTS_COORDINATOR with file:line proof if code/docs/tests disagree.',
+  '3. Stay inside assigned file scope and return exact commands run + raw status.',
 ].join('\n');
 
 function shortHash(value) {
@@ -108,16 +107,15 @@ function resolveRepoMapModule(cwd = process.cwd()) {
 
 function emitHookContext(hookEventName, additionalContext) {
   if (!additionalContext) return;
-  const payload = {
+  process.stdout.write(JSON.stringify({
     hookSpecificOutput: {
       hookEventName,
       additionalContext,
     },
-  };
-  process.stdout.write(JSON.stringify(payload));
+  }));
 }
 
-function readStdinSafe(timeoutMs = 800) {
+function readStdinSafe(timeoutMs = 600) {
   return new Promise((resolve) => {
     let raw = '';
     let settled = false;
@@ -143,6 +141,7 @@ module.exports = {
   REPO_ROOT,
   COMPACT_SKILL_LOCK,
   SUBAGENT_LOCK,
+  shortHash,
   getStateFile,
   readTurnState,
   writeTurnState,

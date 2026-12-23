@@ -1,6 +1,6 @@
 ---
 name: incident-response
-description: "Production incident triage, mitigation-first rollback, evidence preservation, timeline reconstruction, blameless 5-whys postmortem, and preventive regression gates."
+description: "Live outage protocol: stabilize/rollback first, preserve logs, timeline, 5-whys, MISTAKES.md."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

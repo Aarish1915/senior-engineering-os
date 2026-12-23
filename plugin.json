@@ -1,7 +1,7 @@
 {
   "name": "senior-engineering-os",
-  "version": "4.0.0",
-  "description": "Universal Senior Engineering OS: 77 skills across CEO-to-specialist roles, zero-LLM auto-routing, graduated PreToolUse/PostToolUse/Stop ledger gates, subagent skill distribution, 9-file memory, cached diff-first mapper, polyglot scanner, and A/B evals.",
+  "version": "5.0.0",
+  "description": "Low-token, benchmark-verified Senior Engineering OS: 77 Tier-3 skills, precision zero-LLM auto-router, fast-find, log-prune, graduated PreToolUse/PostToolUse/Stop syntax & verify gates, and polyglot evals.",
   "author": {
     "name": "Aarish Ali",
     "url": "https://github.com/Aarish1915"

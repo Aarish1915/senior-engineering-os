@@ -1,6 +1,6 @@
 ---
 name: cloud-infrastructure
-description: "Cloud architecture, Infrastructure as Code (Terraform/Pulumi), IAM least privilege, VPC networking, containers, Kubernetes production hardening, secrets management, and FinOps cost governance across AWS, GCP, and Azure."
+description: "AWS/GCP/Azure IaC, least-privilege IAM, VPCs, K8s hardening, secrets, FinOps governance."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

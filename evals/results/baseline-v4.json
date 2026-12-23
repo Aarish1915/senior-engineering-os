@@ -1,0 +1,122 @@
+{
+  "version": "4.0.0",
+  "measuredAt": "2026-12-23T08:55:20.009Z",
+  "corpus": {
+    "totalSkills": 77,
+    "descChars": 16999,
+    "descApproxTokens": 4250,
+    "over180Desc": 64,
+    "bodyApproxTokens": 83961,
+    "top12Tokens": 30902,
+    "rulesAgentsBytes": 2883
+  },
+  "hooks": {
+    "sessionStartMs": 658.7,
+    "sessionStartTokens": 446,
+    "preInvocationTurn1Ms": 83.2,
+    "preInvocationTurn1Tokens": 133,
+    "preToolUseEditMs": 80.8,
+    "preToolUseSubMs": 73.8,
+    "preToolUseSubTokens": 250,
+    "postToolUseReadMs": 86.2,
+    "stopCleanMs": 77.7,
+    "sim30Injections": 28,
+    "sim30Reanchors": 9,
+    "sim30Tokens": 4718,
+    "sim30TotalMs": 3041
+  },
+  "tools": {
+    "repoMapColdMs": 308.1,
+    "repoMapWarmMs": 246.6,
+    "repoMapChars": 595,
+    "scannerMs": 162.5,
+    "fastFind": null,
+    "logPrune": null
+  },
+  "router": {
+    "totalProbes": 24,
+    "passed": 18,
+    "accuracyPct": 75,
+    "falsePositives": 4,
+    "avgRoutedTokens": 92,
+    "failures": [
+      {
+        "label": "trivial",
+        "prompt": "thanks, looks good!",
+        "tier": "GENERAL",
+        "skills": [
+          "strict-skill-gate",
+          "ponytail-lean-engineering",
+          "verify-before-done"
+        ],
+        "reasons": [
+          "expected skip, got GENERAL"
+        ]
+      },
+      {
+        "label": "meta-research-slash",
+        "prompt": "check online research like harness official do /browser /plan",
+        "tier": "TARGETED",
+        "skills": [
+          "senior-frontend-engineer",
+          "ui-ux-laws"
+        ],
+        "reasons": [
+          "unexpected skills: senior-frontend-engineer,ui-ux-laws"
+        ]
+      },
+      {
+        "label": "conceptual-qa",
+        "prompt": "explain how JWT works conceptually",
+        "tier": "TARGETED",
+        "skills": [
+          "senior-security-engineer",
+          "senior-database-engineer",
+          "application-security-bible",
+          "database-mastery"
+        ],
+        "reasons": [
+          "expected conceptual/skip, got TARGETED",
+          "unexpected skills: senior-database-engineer,database-mastery"
+        ]
+      },
+      {
+        "label": "conceptual-qa",
+        "prompt": "what is the difference between REST and GraphQL?",
+        "tier": "TARGETED",
+        "skills": [
+          "senior-backend-engineer",
+          "api-design-mastery"
+        ],
+        "reasons": [
+          "expected conceptual/skip, got TARGETED"
+        ]
+      },
+      {
+        "label": "analytics-stats",
+        "prompt": "here are my GitHub Traffic stats: issues 2, security tab 1, clones 40",
+        "tier": "TARGETED",
+        "skills": [
+          "senior-security-engineer",
+          "application-security-bible"
+        ],
+        "reasons": [
+          "expected skip/ANALYTICS, got TARGETED",
+          "unexpected skills: senior-security-engineer,application-security-bible"
+        ]
+      },
+      {
+        "label": "meta-research-slash",
+        "prompt": "compare our README against another open source repo /browser",
+        "tier": "TARGETED",
+        "skills": [
+          "senior-frontend-engineer",
+          "ui-ux-laws"
+        ],
+        "reasons": [
+          "unexpected skills: senior-frontend-engineer,ui-ux-laws"
+        ]
+      }
+    ]
+  }
+}

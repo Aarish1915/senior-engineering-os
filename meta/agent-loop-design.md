@@ -1,6 +1,6 @@
 ---
 name: agent-loop-design
-description: "Senior engineering guide for designing, building, and debugging AI agent loops and tool harnesses: plan-act-observe-verify cycles, tool interface design, context budgets, runaway stop conditions, loop/thrash detection, and harness-level security."
+description: "Agent loop/harness design: plan-act-verify, tool schemas, budgets, thrash stop, security."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

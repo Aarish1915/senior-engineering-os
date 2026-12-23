@@ -1,6 +1,6 @@
 ---
 name: senior-performance-engineer
-description: "Transforms any AI into a senior performance engineer. Covers measurement methodology, profiling, load testing, capacity planning, caching, database tuning, frontend performance, and regression prevention."
+description: "Measure first: profiling, load testing, caching, DB tuning, P95/P99 latency, CWV."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

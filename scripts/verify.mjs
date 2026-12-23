@@ -80,9 +80,15 @@ check('Skill directories, frontmatter & depth integrity', () => {
       else {
         if (!fm.name) errs.push(`${dir}/${file}: missing frontmatter name`);
         if (!fm.description) errs.push(`${dir}/${file}: missing frontmatter description`);
+        else if (fm.description.replace(/^"(.*)"$/, '$1').length > 130) {
+          errs.push(`${dir}/${file}: description too long (${fm.description.length} chars, max 130)`);
+        }
       }
+      const skillName = file.replace(/\.md$/, '');
+      const hasRef = fs.existsSync(path.join(ROOT, 'references', `${skillName}.md`));
       const bodyLines = raw.replace(/^---[\s\S]*?---\s*/, '').trim().split(/\r?\n/).length;
-      if (bodyLines < 25) errs.push(`${dir}/${file}: too short (${bodyLines} body lines, min 25)`);
+      const minLines = hasRef ? 12 : 25;
+      if (bodyLines < minLines) errs.push(`${dir}/${file}: too short (${bodyLines} body lines, min ${minLines})`);
     }
   }
   assert(errs.length === 0, errs.join(' | '));
@@ -181,7 +187,7 @@ check('Anti-drift lifecycle hooks emit valid JSON and isolate turn state', () =>
   });
   const sJson = JSON.parse(sessionOut);
   assert(sJson.hookSpecificOutput?.hookEventName === 'SessionStart', 'Invalid SessionStart hook JSON');
-  assert(sJson.hookSpecificOutput.additionalContext.includes('EPISTEMIC HONESTY'), 'Missing honesty lock');
+  assert(sJson.hookSpecificOutput.additionalContext.includes('HONESTY'), 'Missing honesty lock');
 
   const subOut = execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'subagent-inject.js')], {
     cwd: ROOT,
@@ -207,15 +213,15 @@ check('Anti-drift lifecycle hooks emit valid JSON and isolate turn state', () =>
     encoding: 'utf8',
     timeout: 5000,
   }));
-  assert(agyStart.injectSteps?.[0]?.systemMessage?.systemMessage?.includes('EPISTEMIC HONESTY'), 'Invalid Antigravity SessionStart injectSteps');
+  assert(agyStart.injectSteps?.[0]?.systemMessage?.systemMessage?.includes('HONESTY'), 'Invalid Antigravity SessionStart injectSteps');
 
   const agyPreInv = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'PreInvocation'], {
     cwd: ROOT,
-    input: JSON.stringify({ invocationNum: 10, lastUserInput: 'continue', cwd: ROOT }),
+    input: JSON.stringify({ invocationNum: 15, lastUserInput: 'continue', cwd: ROOT }),
     encoding: 'utf8',
     timeout: 5000,
   }));
-  assert(agyPreInv.injectSteps?.[0]?.systemMessage?.systemMessage?.includes('ANTI-DRIFT RE-ANCHOR'), 'Invalid Antigravity PreInvocation re-anchor');
+  assert(agyPreInv.injectSteps?.[0]?.systemMessage?.systemMessage?.includes('RE-ANCHOR'), 'Invalid Antigravity PreInvocation re-anchor');
 
   const agySubOverwrite = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'PreToolUse'], {
     cwd: ROOT,
@@ -224,7 +230,7 @@ check('Anti-drift lifecycle hooks emit valid JSON and isolate turn state', () =>
     timeout: 5000,
   }));
   assert(agySubOverwrite.decision === 'allow', 'Antigravity PreToolUse must allow invoke_subagent');
-  assert(agySubOverwrite.overwrite?.Prompt?.includes('SUBAGENT SPECIALIST LOCK'), 'Antigravity PreToolUse did not inject subagent lock');
+  assert(agySubOverwrite.overwrite?.Prompt?.includes('SUBAGENT LOCK'), 'Antigravity PreToolUse did not inject subagent lock');
   assert(agySubOverwrite.overwrite?.Prompt?.includes('senior-database-engineer'), 'Antigravity PreToolUse did not auto-distribute role skill to subagent');
 
   // Auto-routing on invocationNum=1 + graduated ledger gates (unread >40L overwrite, .env block, PostToolUse, Stop)
@@ -239,14 +245,42 @@ check('Anti-drift lifecycle hooks emit valid JSON and isolate turn state', () =>
       input: JSON.stringify({ cwd: gateTmp, conversationId: 'gate-1' }),
       encoding: 'utf8',
     }));
-    assert(gStart.injectSteps?.[0]?.systemMessage?.systemMessage?.includes('Turn-0 Notice'), 'SessionStart missed Turn-0 Notice on uninitialized repo');
+    assert(gStart.injectSteps?.[0]?.systemMessage?.systemMessage?.includes('Turn-0:'), 'SessionStart missed Turn-0 notice on uninitialized repo');
 
     const gRoute = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'PreInvocation'], {
       cwd: ROOT,
       input: JSON.stringify({ invocationNum: 1, lastUserInput: 'fix SQL injection in auth endpoint', cwd: gateTmp, conversationId: 'gate-1' }),
       encoding: 'utf8',
     }));
-    assert(gRoute.injectSteps?.[0]?.systemMessage?.systemMessage?.includes('AUTO-ROUTED SKILLS'), 'PreInvocation turn 1 did not auto-route prompt');
+    assert(gRoute.injectSteps?.[0]?.systemMessage?.systemMessage?.includes('[ROUTE —'), 'PreInvocation turn 1 did not auto-route prompt');
+
+    // Out-of-workspace scratch file must NOT trigger Stop gate
+    execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'PostToolUse'], {
+      cwd: ROOT,
+      input: JSON.stringify({ toolCall: { name: 'write_file', args: { Path: path.join(os.tmpdir(), 'outside-scratch.js') } }, cwd: gateTmp, conversationId: 'gate-1' }),
+      encoding: 'utf8',
+    });
+    const stopCleanOutside = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'Stop'], {
+      cwd: ROOT,
+      input: JSON.stringify({ terminationReason: 'NO_TOOL_CALL', continuationActive: false, cwd: gateTmp, conversationId: 'gate-1' }),
+      encoding: 'utf8',
+    }));
+    assert(stopCleanOutside.decision === 'allow', 'Out-of-workspace scratch edit must not block Stop');
+
+    // Broken JSON edit must trigger SYNTAX GATE
+    const badJson = path.join(gateTmp, 'bad.json');
+    fs.writeFileSync(badJson, '{bad', 'utf8');
+    execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'PostToolUse'], {
+      cwd: ROOT,
+      input: JSON.stringify({ toolCall: { name: 'write_file', args: { Path: badJson } }, cwd: gateTmp, conversationId: 'gate-syn' }),
+      encoding: 'utf8',
+    });
+    const stopSyn = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'Stop'], {
+      cwd: ROOT,
+      input: JSON.stringify({ terminationReason: 'NO_TOOL_CALL', continuationActive: false, cwd: gateTmp, conversationId: 'gate-syn' }),
+      encoding: 'utf8',
+    }));
+    assert(stopSyn.decision === 'continue' && stopSyn.reason.includes('SYNTAX GATE'), `Expected SYNTAX GATE stop: ${JSON.stringify(stopSyn)}`);
 
     const denyEnv = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'hooks', 'agy-hook.js'), 'PreToolUse'], {
       cwd: ROOT,
@@ -440,9 +474,19 @@ check('CLI init, install --platform all, hook wiring, bundle modes & doctor', ()
     const auditRes = classifyAndRoute('run brownfield audit and find all bugs', { rootDir: ROOT });
     assert(auditRes.tier === 'BROWNFIELD_AUDIT' && auditRes.skills.includes('brownfield-company-audit'), `Expected BROWNFIELD_AUDIT route: ${JSON.stringify(auditRes)}`);
     const fullRes = classifyAndRoute('build full-stack React dashboard with Express API, Postgres migrations, Docker deploy and Jest tests', { rootDir: ROOT });
-    assert(fullRes.tier === 'FULL_STACK' && fullRes.compactDirective.length <= 480, `Expected FULL_STACK within budget: ${JSON.stringify(fullRes)}`);
+    assert(fullRes.tier === 'FULL_STACK' && fullRes.compactDirective.length <= 320, `Expected FULL_STACK within 320c budget: ${JSON.stringify(fullRes)}`);
     const subRes = classifyAndRoute('check race condition in postgres orders table', { rootDir: ROOT, isSubagent: true, role: 'Database Debugger' });
-    assert(subRes.compactDirective.includes('SUBAGENT ROLE ROUTE') && subRes.skills.includes('senior-database-engineer'), `Expected subagent DB route: ${JSON.stringify(subRes)}`);
+    assert(subRes.compactDirective.includes('SUBAGENT ROUTE') && subRes.skills.includes('senior-database-engineer'), `Expected subagent DB route: ${JSON.stringify(subRes)}`);
+
+    // Verify fast-find, log-prune & Tier-3 references sync
+    const { fastFind } = require(path.join(ROOT, 'scripts', 'fast-find.js'));
+    const ffRes = fastFind('evaluateStopGate', ROOT);
+    assert(ffRes.hits.some((h) => h.file.includes('hooks/ledger.js')), `fast-find missed evaluateStopGate: ${JSON.stringify(ffRes)}`);
+    const { pruneLog } = require(path.join(ROOT, 'scripts', 'log-prune.js'));
+    const rawLog = [...Array.from({ length: 60 }, (_, i) => `INFO row ${i}`), ...Array.from({ length: 20 }, () => 'ERROR Bearer abcdef1234567890abcd boom user@example.com')].join('\n');
+    const prunedLog = pruneLog(rawLog, { budget: 600 });
+    assert(prunedLog.includes('[REDACTED_TOKEN]') && prunedLog.includes('[REDACTED_EMAIL]') && prunedLog.includes('(x20)'), `log-prune failed redaction/dedup: ${prunedLog}`);
+    assert(fs.existsSync(path.join(ROOT, 'skills', 'senior-backend-engineer', 'references', 'senior-backend-engineer.md')), 'Missing Tier-3 synced reference doc');
 
     // Verify Slice 2: repo-map v2 stack/verify detection + polyglot Python/Go/Next.js scanner rules
     const { detectStackAndVerify, buildRepoMap } = require(path.join(ROOT, 'scripts', 'repo-map.js'));

@@ -1,6 +1,6 @@
 ---
 name: multi-agent-coordination
-description: "Patterns and conflict-avoidance rules for coordinating multiple parallel agents: topology selection, worktree/file isolation, message contracts, independent critic verification, budget caps, and clean merge synthesis."
+description: "Parallel agents: topology, worktree isolation, message contracts, critic review, merges."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

@@ -1,6 +1,6 @@
 ---
 name: browser-verification
-description: "Runtime UI & browser verification workflow using Playwright or Chrome DevTools: console errors === 0, HTTP 4xx/5xx network checks, loading/error/offline states, responsive 375px/1440px layout, keyboard a11y, and auth cookie checks."
+description: "Runtime browser QA: console=0, 4xx/5xx network, 375/1440px, loading/offline, a11y, cookies."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

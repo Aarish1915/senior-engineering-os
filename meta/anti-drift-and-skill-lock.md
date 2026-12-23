@@ -1,6 +1,6 @@
 ---
 name: anti-drift-and-skill-lock
-description: "Solves context rot, skill amnesia, hallucination escalation, and accidental destruction of working code in long AI conversations and multi-step refactors. Enforces periodic skill re-anchoring, post-compaction recovery, baseline invariant snapshots, and surgical diffing."
+description: "Prevent context rot, skill amnesia, and destructive rewrites via anchors & surgical diffs."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

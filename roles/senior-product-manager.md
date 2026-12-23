@@ -1,6 +1,6 @@
 ---
 name: senior-product-manager
-description: "Transforms any AI into a senior product manager. Covers problem framing, user research, JTBD, PRDs, user stories, prioritization (RICE/MoSCoW/Kano), MVP scoping, roadmaps, success metrics, and launch planning."
+description: "Problem framing, JTBD, PRDs, acceptance criteria, RICE/MoSCoW prioritization, MVP scope."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

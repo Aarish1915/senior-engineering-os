@@ -1,6 +1,6 @@
 ---
 name: project-memory-architecture
-description: "Persistent external disk memory architecture so long projects never lose plans, rules, goals, past decisions, or learned mistakes across sessions and models. Defines AGENTS.md, GOAL.md, FIRST_PLAN.md, CURRENT_PLAN.md, FUTURE_PLAN.md, STATE.md, DECISIONS.md, MISTAKES.md, and LESSONS_LEARNED.md."
+description: "9-file disk memory (AGENTS/GOAL/FIRST/CURRENT/FUTURE/STATE/DECISIONS/MISTAKES/LESSONS)."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

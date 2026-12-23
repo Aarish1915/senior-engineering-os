@@ -1,6 +1,6 @@
 ---
 name: database-mastery
-description: "Deep technical reference for database engineering: normalization, constraints, indexing (B-tree/GIN/BRIN/partial/covering), EXPLAIN ANALYZE reading, isolation levels and concurrency anomalies, locking, partitioning, replication, and zero-downtime migrations."
+description: "Normalization, B-tree/GIN/BRIN indexes, EXPLAIN ANALYZE, isolation levels, partitioning."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

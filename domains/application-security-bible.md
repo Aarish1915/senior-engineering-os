@@ -1,6 +1,6 @@
 ---
 name: application-security-bible
-description: "Comprehensive AppSec reference covering OWASP Top 10, ASVS, BOLA/IDOR defense, auth/JWT/OAuth2-PKCE, input validation, XSS/Mutation-XSS/SQLi/SSRF prevention, cryptography, security headers, and authenticated DAST scanning."
+description: "AppSec reference: OWASP, ASVS, BOLA/IDOR, OAuth2-PKCE, XSS/SQLi/SSRF, DAST auth scans."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

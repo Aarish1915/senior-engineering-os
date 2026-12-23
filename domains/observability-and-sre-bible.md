@@ -1,6 +1,6 @@
 ---
 name: observability-and-sre-bible
-description: "Deep production observability and SRE guide: OpenTelemetry distributed tracing, structured logging hygiene, RED/USE metric cardinality rules, SLO error-budget burn alerts, runbooks, and incident execution."
+description: "OpenTelemetry tracing, structured JSON logs, RED/USE cardinality, SLO burn alerts, runbooks."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

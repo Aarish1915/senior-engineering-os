@@ -1,6 +1,6 @@
 ---
 name: session-checkpointing
-description: "At session end or on request: update STATE.md, DECISIONS.md, MISTAKES.md for session continuity."
+description: "Session-end disk checkpoint updating STATE.md, DECISIONS.md, and MISTAKES.md."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

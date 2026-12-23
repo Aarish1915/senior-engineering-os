@@ -1,6 +1,6 @@
 ---
 name: doubt-driven-review
-description: "Every non-trivial decision gets adversarial review. Extract the claim, review with fresh eyes biased to DISPROVE, reconcile findings. Catch mistakes before they ship."
+description: "Fresh adversarial review biased to DISPROVE non-trivial claims before accepting them."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

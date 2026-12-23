@@ -1,6 +1,6 @@
 ---
 name: i18n-l10n-engineering
-description: "Production internationalization and localization engineering: ICU message formats, pluralization rules, RTL CSS logical properties, Intl currency/date formatting, timezone storage, pseudo-localization, and Unicode DB collation."
+description: "ICU pluralization, RTL logical CSS, Intl dates/currency, UTC storage, Unicode collation."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

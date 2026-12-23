@@ -1,6 +1,6 @@
 ---
 name: self-healing-loop
-description: "Generate → Execute → Capture Output → Pass Kill-Gates? → Fix → Retry. Never say 'done' without terminal output proof. Adapted from the Ralph Loop for any AI model."
+description: "Execute -> capture output -> check kill-gates -> fix -> retry (stop after 2 failures)."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

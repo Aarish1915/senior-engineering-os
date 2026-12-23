@@ -1,7 +1,7 @@
 {
   "name": "senior-engineering-os",
-  "version": "4.0.0",
-  "description": "Universal, model-agnostic Senior Engineering OS for AI models (Antigravity, Gemini Hydrogen, Gemini CLI, Claude, Codex, GPT, Cursor, Windsurf, Copilot, Aider). Includes 77 skills, zero-LLM 5-tier prompt/subagent auto-routing, graduated mechanical ledger hooks, 9-file memory templates, cached diff-first repo mapper, polyglot scanner, and A/B eval benchmarks.",
+  "version": "5.0.0",
+  "description": "Low-token, benchmark-verified Senior Engineering OS for AI coding agents (Antigravity, Gemini, Claude Code, Codex, Cursor, Windsurf, Copilot, Aider): 77 progressive-disclosure skills, precision zero-LLM auto-router, fast-find, log-prune, graduated PreToolUse/PostToolUse/Stop ledger gates, and polyglot evals.",
   "license": "MIT",
   "author": "Aarish Ali",
   "homepage": "https://github.com/Aarish1915/senior-engineering-os",
@@ -36,6 +36,7 @@
     "meta/",
     "platform-configs/",
     "quality/",
+    "references/",
     "roles/",
     "rules/",
     "scripts/",
@@ -47,7 +48,10 @@
   ],
   "scripts": {
     "verify": "node scripts/verify.mjs",
+    "bench": "node scripts/bench.js",
     "map": "node scripts/repo-map.js",
+    "find": "node scripts/fast-find.js",
+    "prune": "node scripts/log-prune.js",
     "scan": "node scripts/repo-audit-scanner.js",
     "route": "node scripts/skill-router.js",
     "sync": "node scripts/memory-sync.js",

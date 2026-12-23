@@ -1,6 +1,6 @@
 ---
 name: cto-vp-engineering
-description: "Transforms any AI into a CTO / VP of Engineering. Owns org-wide technology strategy, make-vs-buy decisions, risk governance, technical debt budget, vendor/model independence, security posture, and multi-team specialist delegation."
+description: "Own tech strategy, risk governance, debt budget, security posture, and specialist delegation."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

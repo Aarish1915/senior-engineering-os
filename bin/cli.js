@@ -15,6 +15,7 @@ const {
   copyProjectScripts,
   installGitPreCommitHook,
   checkAndArchiveSkillConflicts,
+  auditGlobalSkillTokens,
   installSinglePlatform,
 } = require('../scripts/platform-installer');
 
@@ -62,7 +63,7 @@ function parseFlags(argv) {
 }
 
 function printHelp() {
-  console.log(`senior-skills v4.0.0 (senior-engineering-os) — Universal Senior Engineering OS CLI
+  console.log(`senior-skills v5.0.0 (senior-engineering-os) — Universal Senior Engineering OS CLI
 
 Usage:
   senior-skills init [targetDir] [--force]
@@ -82,13 +83,16 @@ Usage:
       List available skills (core, roles, domains, workflows, quality, meta, bundles, rules).
 
   senior-skills map [targetDir]        Fast zero-LLM codebase symbol, route & table map.
-  senior-skills scan [targetDir]       Zero-LLM structural & security mistake pre-scanner.
-  senior-skills route "<prompt>"       Zero-LLM 5-tier task classifier & skill selector.
+  senior-skills find "<q>" [dir]       Zero-LLM symbol/caller/BM25 locator (<=300 tok).
+  senior-skills prune [file] [--budget] SWE-agent ACI log/error deduplicator & redactor.
+  senior-skills scan [dir] [--changed] Polyglot static P0-P2 security/hygiene scanner.
+  senior-skills route "<prompt>"       Zero-LLM precision task classifier & skill selector.
   senior-skills sync [targetDir]       Check/record git HEAD vs STATE.md freshness (--write).
   senior-skills hook-install [dir]     Install staged pre-commit P0 secret/SQLi guard.
   senior-skills eval [--report|--compare] Run fixture check or grade/compare LLM reports.
-  senior-skills doctor [dir] [--archive-conflicts]
-      Check memory, scripts, hooks, global installs & duplicate skill shadowing.
+  senior-skills bench [--json] [--out f] Measure tokens, latency, router F1, find & prune.
+  senior-skills doctor [dir] [--tokens] [--archive-conflicts]
+      Check memory, scripts, hooks, global token overhead & duplicate shadowing.
   senior-skills verify                 Run the skills repository verification suite.`);
 }
 
@@ -244,7 +248,7 @@ function cmdDoctor(targetDir, flags = {}) {
   console.log(`  Memory files present (${present.length}/${MEMORY_FILES.length}): ${present.join(', ') || 'none'}`);
   if (missing.length) console.log(`  Memory files missing: ${missing.join(', ')}`);
 
-  for (const s of ['repo-map.js', 'repo-audit-scanner.js', 'memory-sync.js', 'skill-router.js']) {
+  for (const s of ['repo-map.js', 'repo-audit-scanner.js', 'memory-sync.js', 'skill-router.js', 'fast-find.js', 'log-prune.js']) {
     console.log(`  scripts/${s}: ${fs.existsSync(path.join(dir, 'scripts', s)) ? 'present' : 'missing (run init)'}`);
   }
   console.log(`  graphify-out/graph.json: ${fs.existsSync(path.join(dir, 'graphify-out', 'graph.json')) ? 'present (graph-first ready)' : 'not built'}`);
@@ -279,6 +283,17 @@ function cmdDoctor(targetDir, flags = {}) {
     }
   } else {
     console.log('  Duplicate skill conflicts: none');
+  }
+
+  if (flags.tokens) {
+    const tokReport = auditGlobalSkillTokens(ROOT, home);
+    console.log(`  Always-on skill metadata overhead: ${tokReport.totalEntries} skills = ~${tokReport.totalDescTokens} tokens`);
+    for (const [src, info] of Object.entries(tokReport.bySource).sort((a, b) => b[1].descTokens - a[1].descTokens)) {
+      console.log(`    - ${src}: ${info.count} skills (~${info.descTokens} desc tokens)`);
+    }
+    if (tokReport.exactDupes.length > 0) {
+      console.log(`  Cross-plugin exact duplicate names (${tokReport.exactDupes.length}): ${tokReport.exactDupes.map((d) => `${d.name} [${d.sources.join(', ')}]`).join('; ')}`);
+    }
   }
 }
 
@@ -338,8 +353,14 @@ function main() {
     case 'map':
       console.log(require(path.join(ROOT, 'scripts', 'repo-map.js')).buildRepoMap(positionals[1] || process.cwd()));
       break;
+    case 'find':
+      runScript('scripts/fast-find.js', process.argv.slice(3));
+      break;
+    case 'prune':
+      runScript('scripts/log-prune.js', process.argv.slice(3));
+      break;
     case 'scan':
-      runScript('scripts/repo-audit-scanner.js', [positionals[1] || process.cwd()]);
+      runScript('scripts/repo-audit-scanner.js', process.argv.slice(3));
       break;
     case 'route': {
       const router = require(path.join(ROOT, 'scripts', 'skill-router.js'));
@@ -365,6 +386,9 @@ function main() {
       break;
     case 'eval':
       runScript('evals/grade.mjs', process.argv.slice(3));
+      break;
+    case 'bench':
+      runScript('scripts/bench.js', process.argv.slice(3));
       break;
     case 'doctor':
       cmdDoctor(positionals[1], flags);

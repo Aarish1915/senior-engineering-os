@@ -1,6 +1,6 @@
 ---
 name: research-protocol
-description: "Systematic, hallucination-free research methodology: define precise questions → query primary sources → evaluate source authority & recency → synthesize conflicts → cite every claim → state explicit knowledge gaps."
+description: "Primary-source research: scope -> verify currency -> note conflicts -> cite -> list gaps."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

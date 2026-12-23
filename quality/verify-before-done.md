@@ -1,6 +1,6 @@
 ---
 name: verify-before-done
-description: "Cannot claim 'finished' without passing all gates: build → type check → lint → test → security scan → diff review. The final quality checkpoint before reporting any task as complete."
+description: "Final gate: build, typecheck, lint, test, security scan, and diff review with proof."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

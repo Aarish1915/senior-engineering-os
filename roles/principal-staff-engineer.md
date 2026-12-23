@@ -1,6 +1,6 @@
 ---
 name: principal-staff-engineer
-description: "Transforms any AI into a Principal / Staff Engineer. Resolves cross-cutting technical ambiguity, designs repository golden paths, handles escalated root-cause debugging, prevents over-engineering, and performs final architectural sign-off."
+description: "Resolve cross-cutting ambiguity, set golden paths, debug root causes, prevent bloat."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

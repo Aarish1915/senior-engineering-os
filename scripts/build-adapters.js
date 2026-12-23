@@ -32,6 +32,15 @@ function exportAllSkills(root = ROOT) {
       fs.mkdirSync(destDir, { recursive: true });
       const content = fs.readFileSync(path.join(srcDir, file), 'utf8');
       fs.writeFileSync(path.join(destDir, 'SKILL.md'), content, 'utf8');
+      // Sync optional Tier-3 progressive-disclosure reference doc
+      const refSrc = path.join(root, 'references', `${skillName}.md`);
+      const refDestDir = path.join(destDir, 'references');
+      if (fs.existsSync(refSrc)) {
+        fs.mkdirSync(refDestDir, { recursive: true });
+        fs.copyFileSync(refSrc, path.join(refDestDir, `${skillName}.md`));
+      } else if (fs.existsSync(refDestDir)) {
+        fs.rmSync(refDestDir, { recursive: true, force: true });
+      }
       count++;
     }
   }

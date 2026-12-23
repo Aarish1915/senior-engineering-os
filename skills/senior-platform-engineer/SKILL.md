@@ -1,6 +1,6 @@
 ---
 name: senior-platform-engineer
-description: "Transforms any AI into a senior platform engineer. Covers Internal Developer Platforms (IDPs), golden paths, monorepo build systems (Turborepo/Nx/Bazel), remote build caching, self-service templates, ephemeral environments, and DORA metrics."
+description: "IDPs, golden paths, monorepo builds (Turbo/Nx/Bazel), remote cache, ephemeral envs, DORA."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

@@ -1,6 +1,6 @@
 ---
 name: strict-skill-gate
-description: "Mandatory Turn-0 and Pre-Action enforcement gate that prevents models from skipping skills, guessing project context, or making silent assumptions at project start and throughout execution. Use ALWAYS."
+description: "Turn-0 gate: inspect memory files, manifests, and assumptions before editing or planning."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

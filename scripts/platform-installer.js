@@ -132,7 +132,7 @@ function mergeGeminiSettings(settingsPath, templatePath) {
 }
 
 function copyProjectScripts(rootDir, targetDir, force) {
-  for (const name of ['repo-map.js', 'repo-audit-scanner.js', 'memory-sync.js', 'skill-router.js']) {
+  for (const name of ['repo-map.js', 'repo-audit-scanner.js', 'memory-sync.js', 'skill-router.js', 'fast-find.js', 'log-prune.js']) {
     copyIfMissingOrForce(path.join(rootDir, 'scripts', name), path.join(targetDir, 'scripts', name), force);
   }
 }
@@ -383,6 +383,51 @@ function installSinglePlatform(rootDir, platform, targetDir, force, hasExplicitT
   console.log(`  [${platform}] installed -> ${summary}`);
 }
 
+function auditGlobalSkillTokens(rootDir, homeDir = os.homedir()) {
+  const pluginsDir = path.join(homeDir, '.gemini', 'config', 'plugins');
+  const looseDir = path.join(homeDir, '.gemini', 'config', 'skills');
+  const readSource = (dir, source) => {
+    if (!fs.existsSync(dir)) return [];
+    const items = [];
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (!ent.isDirectory()) continue;
+      const sf = path.join(dir, ent.name, 'SKILL.md');
+      if (!fs.existsSync(sf)) continue;
+      const raw = fs.readFileSync(sf, 'utf8');
+      const m = raw.match(/description:\s*"?([^\r\n"]+)/);
+      items.push({ source, name: ent.name, descChars: m ? m[1].length : 0 });
+    }
+    return items;
+  };
+  let all = [];
+  if (fs.existsSync(pluginsDir)) {
+    for (const ent of fs.readdirSync(pluginsDir, { withFileTypes: true })) {
+      if (!ent.isDirectory()) continue;
+      all = all.concat(readSource(path.join(pluginsDir, ent.name, 'skills'), `plugin:${ent.name}`));
+    }
+  }
+  all = all.concat(readSource(looseDir, 'loose'));
+  const bySource = {};
+  const byName = new Map();
+  for (const s of all) {
+    bySource[s.source] = bySource[s.source] || { count: 0, descChars: 0, descTokens: 0 };
+    bySource[s.source].count++;
+    bySource[s.source].descChars += s.descChars;
+    bySource[s.source].descTokens = Math.round(bySource[s.source].descChars / 4);
+    byName.set(s.name, [...(byName.get(s.name) || []), s.source]);
+  }
+  const exactDupes = [...byName.entries()]
+    .filter(([, srcs]) => srcs.length > 1)
+    .map(([name, sources]) => ({ name, sources }));
+  const totalDescChars = all.reduce((a, b) => a + b.descChars, 0);
+  return {
+    totalEntries: all.length,
+    totalDescTokens: Math.round(totalDescChars / 4),
+    bySource,
+    exactDupes,
+  };
+}
+
 module.exports = {
   SKILL_CATEGORIES,
   copyIfMissingOrForce,
@@ -390,5 +435,6 @@ module.exports = {
   copyProjectScripts,
   installGitPreCommitHook,
   checkAndArchiveSkillConflicts,
+  auditGlobalSkillTokens,
   installSinglePlatform,
 };

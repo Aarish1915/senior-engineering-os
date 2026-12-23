@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "senior-engineering-os",
-  "description": "77 engineering role, domain, workflow, quality, and anti-drift skills with C-suite-to-specialist orchestration, 9 memory templates, graduated ledger hooks, zero-LLM auto-routing/scanning, and A/B evals.",
+  "description": "Low-token, benchmark-verified Senior Engineering OS: 77 progressive-disclosure skills, precision zero-LLM auto-router, fast-find, log-prune, graduated ledger + syntax gates, and polyglot evals.",
   "owner": {
     "name": "Aarish Ali",
     "url": "https://github.com/Aarish1915"
@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "senior-engineering-os",
-      "description": "77 senior engineering skills, C-suite-to-specialist orchestration, graduated PreToolUse/PostToolUse/Stop ledger gates, subagent skill distribution, 9-file memory, polyglot scanner, and evals.",
+      "description": "77 Tier-3 skills (-60% metadata tokens), 100%-precision router (0% FP), fast-find, log-prune (98% log compression), graduated PreToolUse/PostToolUse/Stop syntax & verify gates, and polyglot evals.",
       "source": "./",
       "category": "productivity"
     }

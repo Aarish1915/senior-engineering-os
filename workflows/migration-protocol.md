@@ -1,6 +1,6 @@
 ---
 name: migration-protocol
-description: "Zero-downtime migration workflow for databases, APIs, and infrastructure: assess blast radius → expand/contract → dual-write → batched backfill → parity verify → read cutover → delayed cleanup."
+description: "Zero-downtime DB/API migrations: expand/contract, dual-write, backfill, parity, cutover."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

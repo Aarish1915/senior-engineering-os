@@ -1,6 +1,6 @@
 ---
 name: incremental-implementation
-description: "Break work into independent, reversible vertical slices. Build one slice, test it, review diff, checkpoint state, and repeat so the codebase stays buildable and green at every single step."
+description: "Ship thin reversible vertical slices; test, verify, checkpoint after each slice."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

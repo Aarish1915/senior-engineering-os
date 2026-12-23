@@ -45,6 +45,10 @@ node bin/cli.js eval --report skilled-output.md
 node bin/cli.js eval --compare baseline-output.md skilled-output.md
 ```
 
-## 6. Auto-Routing & Graduated Runtime Gates (`v4.0`)
-- Prompts automatically route across `TRIVIAL`, `SIMPLE`, `TARGETED`, `FULL_STACK`, `COMPANY`, `INCIDENT`, and `BROWNFIELD_AUDIT` tiers (`node bin/cli.js route "<prompt>"`).
-- `PreToolUse` blocks `.env`/secret writes and unread `>40`-line full-file overwrites (`SENIOR_STRICT_GATES=all` enforces strict read-before-any-edit; `SENIOR_STRICT_GATES=0` disables blocking).
+## 6. Auto-Routing, Fast Search, Log Pruning & Graduated Gates (`v5.0`)
+- Prompts automatically route across `TRIVIAL`, `CONCEPTUAL_QA`, `ANALYTICS`, `META_RESEARCH`, `SIMPLE`, `TARGETED`, `FULL_STACK`, `COMPANY`, `INCIDENT`, and `BROWNFIELD_AUDIT` tiers (`node bin/cli.js route "<prompt>"`).
+- Locate exact definitions and callers in `<=300` tokens: `node bin/cli.js find "evaluateStopGate"`.
+- Compact noisy failing test/server logs with redaction: `npm test 2>&1 | node bin/cli.js prune`.
+- Run incremental security/hygiene scan on modified files only: `node bin/cli.js scan --changed`.
+- Audit cross-plugin metadata token overhead: `node bin/cli.js doctor --tokens`.
+- `PreToolUse` blocks `.env`/secret writes and unread `>40`-line full-file overwrites (`SENIOR_STRICT_GATES=all` enforces strict read-before-any-edit; `SENIOR_STRICT_GATES=0` disables blocking). `PostToolUse` checks `.json`/`.js`/`.mjs` syntax automatically and ignores out-of-workspace scratch files.

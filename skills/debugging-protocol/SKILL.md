@@ -1,6 +1,6 @@
 ---
 name: debugging-protocol
-description: "Systematic root-cause debugging: reproduce → isolate → hypothesize → test hypothesis → fix → verify → prevent. No guessing."
+description: "Root-cause loop: reproduce -> isolate -> hypothesize -> test -> fix -> verify -> prevent."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

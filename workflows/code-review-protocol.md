@@ -1,6 +1,6 @@
 ---
 name: code-review-protocol
-description: "5-axis code review: correctness, readability, architecture, security, performance. Systematic review that catches real issues."
+description: "5-axis code review: correctness, readability, architecture, security, performance."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

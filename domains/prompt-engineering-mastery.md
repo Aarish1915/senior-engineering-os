@@ -1,6 +1,6 @@
 ---
 name: prompt-engineering-mastery
-description: "Senior prompt engineering reference: prompt anatomy, explaining why vs shouting, XML tag separation, few-shot example discipline, reasoning/CoT vs native thinking models, tool description design, prompt caching, and eval-driven iteration."
+description: "Prompt anatomy, XML boundaries, few-shot discipline, tool schemas, caching, eval loops."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

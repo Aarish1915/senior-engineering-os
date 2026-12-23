@@ -1,6 +1,6 @@
 ---
 name: plan-then-build
-description: "Write a short plan (steps, files, risks, verification) and wait for approval. Then execute one verified step at a time. For any task touching more than one file."
+description: "Write short plan (steps, files, risks, verify) and wait for approval before multi-file edits."
 version: 1.0.0
 author: Aarish Ali
 license: MIT

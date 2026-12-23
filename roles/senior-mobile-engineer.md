@@ -1,6 +1,6 @@
 ---
 name: senior-mobile-engineer
-description: "Transforms any AI into a senior mobile engineer. Covers iOS/Android, cross-platform (React Native/Flutter), architecture, offline-first, performance, security, push notifications, accessibility, testing, and app store submission."
+description: "iOS/Android/RN/Flutter: offline sync, secure storage, battery/perf, push, store releases."
 version: 1.0.0
 author: Aarish Ali
 license: MIT
